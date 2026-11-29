@@ -597,8 +597,11 @@
     .jig.done button { border-radius: 0; color: transparent; text-shadow: none; }
     /* day 8: wavelength */
     .wl { max-width: 620px; margin: 14px auto; }
-    .wl-choose { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
     .wl-small { font-size: .85rem; color: var(--secondary-text); }
+    .wl-head { display: flex; justify-content: space-between; font-size: .9rem; color: var(--secondary-text); margin-bottom: 10px; }
+    .wl-big { font-size: 1.25rem; color: var(--text); margin: 18px 0; }
+    .wl-clue { font-size: 1.15rem; color: var(--text); margin: 0 0 4px; }
+    .wl-clue b { color: var(--gold); font-size: 1.4rem; }
     label.wl-small { display: block; margin-top: 8px; }
     .wl-prompt { font-size: 1.35rem; font-weight: 800; color: var(--gold); margin: 6px 0 14px; }
     .wl-meter { position: relative; height: 46px; border-radius: 999px; margin: 18px 6px 6px; background: linear-gradient(90deg, #e63946, #f4a261 30%, #f4c95d 50%, #8ac926 70%, #2a9d8f); box-shadow: inset 0 2px 8px rgba(0,0,0,.4); }
@@ -611,11 +614,7 @@
     .wl-needle { position: absolute; top: -8px; bottom: -8px; left: 50%; width: 6px; margin-left: -3px; background: #0b1724; border: 2px solid #fff; border-radius: 3px; pointer-events: none; }
     .wl-range { width: 100%; margin: 10px 0 0; accent-color: var(--gold); min-height: 36px; }
     .wl-ends { display: flex; justify-content: space-between; gap: 10px; font-size: .9rem; color: var(--text); margin: 4px 6px 10px; }
-    .wl-code { font: 800 2rem ui-monospace, monospace; letter-spacing: .12em; color: #fff; background: rgba(255,255,255,.08); border: 1px dashed var(--gold); border-radius: 12px; padding: 8px 18px; display: inline-block; user-select: all; }
-    .wl-row { display: flex; gap: 8px; justify-content: center; margin: 6px 0; }
     .wl-input { font-size: 16px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.25); color: var(--text); min-height: 44px; width: min(240px, 100%); text-transform: none; }
-    #wlCode { text-transform: uppercase; width: 140px; }
-    .wl-err { color: #ff8fa3; min-height: 1.2em; margin: 0; }
     .wl-result { font-size: 1.2rem; color: var(--text); min-height: 1.5em; margin: 8px 0; }
     /* day 5: beach + bottle + parchment */
     .beach { position: relative; height: clamp(300px, 50vh, 400px); max-width: 720px; margin: 12px auto; border-radius: 16px; overflow: hidden; background: #6ec3f4; }
@@ -829,8 +828,8 @@
       reunionStat,
     ];
 
-    // Day 8 Wavelength prompts: [prompt, left end, right end]. EXAMPLES until Patrick sends his own.
-    // Append new prompts at the end only: codes already sent point at a prompt's position in this list.
+    // Day 8 Wavelength prompts: [prompt, left end, right end]. PLACEHOLDERS until Patrick sends his final 6.
+    // 6 rounds, one prompt each. Nancy gives the clue in rounds 1, 3, 5 and Patrick in 2, 4, 6.
     const WAVELENGTH = [
       ["The laziest people in the world", "Laziest", "Least lazy"],
       ["Romantic movies", "Not romantic at all", "Most romantic ever"],
@@ -838,19 +837,7 @@
       ["Places for a date", "Boring", "Unforgettable"],
       ["Animals", "Cutest", "Scariest"],
       ["Famous couples", "Worst couple", "Best couple"],
-      ["Songs", "Saddest", "Happiest"],
-      ["Ways to spend a Sunday", "Most relaxing", "Most exhausting"],
     ];
-    // Round codes: prompt index + target position, scrambled into 3 characters so the target is not obvious.
-    const WL_MOD = 46656, WL_MUL = 7919, WL_INV = 17999, WL_ADD = 1234;
-    const wlEncode = (pi, t) => "W-" + (((pi * 101 + t) * WL_MUL + WL_ADD) % WL_MOD).toString(36).toUpperCase().padStart(3, "0");
-    const wlDecode = (code) => {
-      const c = code.trim().toUpperCase().replace(/^W-?/, "");
-      if (!/^[0-9A-Z]{3}$/.test(c)) return null;
-      const n = Number(((BigInt(parseInt(c, 36)) - BigInt(WL_ADD) + BigInt(WL_MOD) * 10n) * BigInt(WL_INV)) % BigInt(WL_MOD));
-      const pi = Math.floor(n / 101), t = n % 101;
-      return pi < WAVELENGTH.length ? { pi, t } : null;
-    };
     const wlPoints = (d) => (d <= 3 ? 4 : d <= 8 ? 3 : d <= 14 ? 2 : d <= 20 ? 1 : 0);
 
     Object.assign(doorContent, {
@@ -1139,90 +1126,96 @@
         emoji: "📡",
         html: `<div class="day">
           <h3>On the same wavelength</h3>
-          <p>One of us gets a secret spot on the meter and gives a one-word clue. The other moves the needle to where they think it is. The closer, the more points.</p>
+          <p>Play this together on a call, on one screen. 6 rounds, taking turns: the clue-giver secretly sees where the arrow points and says one word that fits. The other one moves the needle. The closer, the more points.</p>
           <div class="wl" id="wl">
-            <div class="wl-step" data-step="start">
-              <div class="wl-choose">
-                <button class="btn" data-go="give" type="button">I give the clue</button>
-                <button class="btn ghost" data-go="guess" type="button">I have a code, I guess</button>
-              </div>
-              <p class="wl-small">Play on a call: the clue-giver sends the round code and the clue word over WhatsApp.</p>
+            <div class="wl-head"><span id="wlRound"></span><span id="wlScore"></span></div>
+            <div class="wl-step" data-step="ready">
+              <p class="wl-big" id="wlReadyText"></p>
+              <button class="btn" data-go="secret" type="button">Show me the secret spot</button>
             </div>
-            <div class="wl-step" data-step="give" hidden>
+            <div class="wl-step" data-step="secret" hidden>
               <div class="wl-prompt"></div>
               <div class="wl-meter"><div class="wl-zones"></div><div class="wl-target"></div></div>
               <div class="wl-ends"><span></span><span></span></div>
-              <p>Think of one word that fits the spot of the arrow. Then send your partner:</p>
-              <div class="wl-code"></div>
-              <p class="wl-small">…plus your clue word.</p>
-              <button class="btn ghost" data-go="give" type="button">New round</button>
-              <button class="btn ghost" data-go="start" type="button">Back</button>
+              <label class="wl-small" for="wlWord">Your clue: one word that fits the arrow's spot</label>
+              <input id="wlWord" class="wl-input" placeholder="your clue" autocomplete="off" maxlength="40">
+              <div><button class="btn" data-go="guess" type="button">Hide it and hand over</button></div>
             </div>
             <div class="wl-step" data-step="guess" hidden>
-              <label class="wl-small" for="wlCode">Round code</label>
-              <div class="wl-row"><input id="wlCode" class="wl-input" placeholder="W-XXX" autocomplete="off" maxlength="5"><button class="btn" id="wlLoad" type="button">Start</button></div>
-              <p class="wl-err" id="wlErr"></p>
-              <div class="wl-play" hidden>
-                <div class="wl-prompt"></div>
-                <label class="wl-small" for="wlWord">Your partner's clue (optional, just for show)</label>
-                <input id="wlWord" class="wl-input" placeholder="the clue word" autocomplete="off" maxlength="40">
-                <div class="wl-meter"><div class="wl-zones"></div><div class="wl-target"></div><div class="wl-needle"></div></div>
-                <input type="range" class="wl-range" min="0" max="100" value="50" aria-label="Your guess">
-                <div class="wl-ends"><span></span><span></span></div>
-                <button class="btn" id="wlReveal" type="button">Lock in my guess</button>
-                <div class="wl-result" aria-live="polite"></div>
-                <button class="btn ghost" data-go="guess" type="button">Next code</button>
-              </div>
+              <div class="wl-prompt"></div>
+              <p class="wl-clue" id="wlClue"></p>
+              <div class="wl-meter"><div class="wl-zones"></div><div class="wl-target"></div><div class="wl-needle"></div></div>
+              <input type="range" class="wl-range" min="0" max="100" value="50" aria-label="Your guess">
+              <div class="wl-ends"><span></span><span></span></div>
+              <button class="btn" id="wlReveal" type="button">Lock in my guess</button>
+              <div class="wl-result" aria-live="polite"></div>
+              <button class="btn ghost" id="wlNext" type="button" hidden>Next round</button>
+            </div>
+            <div class="wl-step" data-step="end" hidden>
+              <p class="wl-big" id="wlFinal"></p>
+              <button class="btn ghost" id="wlAgain" type="button">Play again</button>
             </div>
           </div>
           ${reason(32, "I love how you listen to understand, not just to answer")}
         </div>`,
         init(root) {
-          const wl = root.querySelector("#wl");
-          const steps = wl.querySelectorAll(".wl-step");
-          let total = 0;
-          const setMeter = (scope, pi, t, showZones) => {
-            const [q, a, b] = WAVELENGTH[pi];
-            scope.querySelector(".wl-prompt").textContent = q;
-            const ends = scope.querySelectorAll(".wl-ends span"); ends[0].textContent = "← " + a; ends[1].textContent = b + " →";
-            const zones = scope.querySelector(".wl-zones");
-            zones.style.setProperty("--t", t + "%");
-            zones.classList.toggle("on", showZones);
-            scope.querySelector(".wl-target").style.left = t + "%";
-            scope.querySelector(".wl-target").classList.toggle("on", showZones);
+          const wl = root.querySelector("#wl"), steps = wl.querySelectorAll(".wl-step");
+          const NAMES = ["Nancy", "Patrick"], R = WAVELENGTH.length;
+          let round = 0, target = 50, score = 0;
+          const $ = (q) => wl.querySelector(q);
+          const step = (name) => steps.forEach((st) => (st.hidden = st.dataset.step !== name));
+          const head = () => {
+            $("#wlRound").textContent = round < R ? `Round ${round + 1} of ${R}` : "Game over";
+            $("#wlScore").textContent = `Score: ${score} / ${R * 4}`;
           };
-          const go = (name) => {
-            steps.forEach((st) => (st.hidden = st.dataset.step !== name));
-            if (name === "give") {
-              const pi = Math.floor(Math.random() * WAVELENGTH.length), t = 5 + Math.floor(Math.random() * 91);
-              const sc = wl.querySelector('[data-step="give"]');
-              setMeter(sc, pi, t, true);
-              sc.querySelector(".wl-code").textContent = wlEncode(pi, t);
-            }
-            if (name === "guess") {
-              const sc = wl.querySelector('[data-step="guess"]');
-              sc.querySelector(".wl-play").hidden = true; sc.querySelector("#wlCode").value = ""; sc.querySelector("#wlErr").textContent = "";
-            }
+          const setMeter = (sc, showTarget) => {
+            const [q, a, b] = WAVELENGTH[round];
+            sc.querySelector(".wl-prompt").textContent = q;
+            const ends = sc.querySelectorAll(".wl-ends span"); ends[0].textContent = "← " + a; ends[1].textContent = b + " →";
+            const z = sc.querySelector(".wl-zones"); z.style.setProperty("--t", target + "%"); z.classList.toggle("on", showTarget);
+            const t = sc.querySelector(".wl-target"); t.style.left = target + "%"; t.classList.toggle("on", showTarget);
           };
-          wl.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => go(b.dataset.go)));
-          const gs = wl.querySelector('[data-step="guess"]'), play = gs.querySelector(".wl-play");
-          const range = play.querySelector(".wl-range"), needle = play.querySelector(".wl-needle"), res = play.querySelector(".wl-result"), reveal = play.querySelector("#wlReveal");
-          let cur = null;
+          const ready = () => {
+            head();
+            if (round >= R) {
+              step("end");
+              $("#wlFinal").textContent = `${score} of ${R * 4} points! ` + (score >= R * 3 ? "You two are totally on the same wavelength 💖" : score >= R * 2 ? "Pretty in tune with each other 😊" : "More practice on the next call 😉");
+              return;
+            }
+            const giver = NAMES[round % 2], guesser = NAMES[(round + 1) % 2];
+            $("#wlReadyText").textContent = `${giver} gives the clue. ${guesser}, look away! 🙈`;
+            step("ready");
+          };
+          wl.querySelector('[data-go="secret"]').onclick = () => {
+            target = 5 + Math.floor(Math.random() * 91);
+            setMeter(wl.querySelector('[data-step="secret"]'), true);
+            $("#wlWord").value = "";
+            step("secret");
+            $("#wlWord").focus();
+          };
+          const range = wl.querySelector(".wl-range"), needle = $(".wl-needle"), res = $(".wl-result"), reveal = $("#wlReveal"), next = $("#wlNext");
           range.oninput = () => (needle.style.left = range.value + "%");
-          gs.querySelector("#wlLoad").onclick = () => {
-            cur = wlDecode(gs.querySelector("#wlCode").value);
-            if (!cur) { gs.querySelector("#wlErr").textContent = "That code doesn't look right. It looks like W-7QK."; return; }
-            gs.querySelector("#wlErr").textContent = "";
-            setMeter(play, cur.pi, cur.t, false);
-            range.value = 50; range.disabled = false; needle.style.left = "50%"; res.textContent = ""; reveal.hidden = false;
-            play.hidden = false;
+          wl.querySelector('[data-go="guess"]').onclick = () => {
+            const word = $("#wlWord").value.trim();
+            const sc = wl.querySelector('[data-step="guess"]');
+            setMeter(sc, false);
+            $("#wlClue").innerHTML = word ? `The clue is: <b></b>` : `${NAMES[round % 2]} says the clue out loud.`;
+            if (word) $("#wlClue b").textContent = word;
+            range.value = 50; range.disabled = false; needle.style.left = "50%";
+            res.textContent = ""; reveal.hidden = false; next.hidden = true;
+            step("guess");
           };
           reveal.onclick = () => {
-            const d = Math.abs(+range.value - cur.t), pts = wlPoints(d);
-            total += pts; range.disabled = true; reveal.hidden = true;
-            setMeter(play, cur.pi, cur.t, true);
-            res.innerHTML = `<b>${pts} point${pts === 1 ? "" : "s"}</b> ${["Not quite this time 🙈", "Close-ish!", "Nice! 😊", "So close! 🔥", "Bullseye! Same wavelength 💖"][pts]}<br><span class="wl-small">Total this game: ${total}</span>`;
+            const pts = wlPoints(Math.abs(+range.value - target));
+            score += pts; range.disabled = true; reveal.hidden = true; next.hidden = false;
+            next.textContent = round + 1 < R ? "Next round" : "See the final score";
+            setMeter(wl.querySelector('[data-step="guess"]'), true);
+            res.innerHTML = `<b>${pts} point${pts === 1 ? "" : "s"}</b> ${["Not quite this time 🙈", "Close-ish!", "Nice! 😊", "So close! 🔥", "Bullseye! Same wavelength 💖"][pts]}`;
+            head();
           };
+          next.onclick = () => { round++; ready(); };
+          $("#wlAgain").onclick = () => { round = 0; score = 0; ready(); };
+          ready();
         },
       },
     });
