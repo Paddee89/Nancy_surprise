@@ -659,9 +659,26 @@
     @keyframes pop { from { transform: scale(.9); opacity: 0; } }
     .coupon .t { font-size: 1.3rem; font-weight: 800; color: var(--text); }
     /* first snow */
-    .snowbox { position: relative; height: 280px; max-width: 640px; margin: 12px auto; border-radius: 16px; overflow: hidden; background: linear-gradient(#0e2238, #1d3b5c); }
-    .snowbox .f { position: absolute; top: -40px; font-size: 26px; cursor: pointer; user-select: none; color: #fff; text-shadow: 0 0 8px #9bd1ff; animation: fall linear forwards; padding: 6px; }
-    @keyframes fall { to { transform: translateY(340px) rotate(200deg); } }
+    .winter { position: relative; height: clamp(300px, 52vh, 420px); max-width: 720px; margin: 12px auto; border-radius: 16px; overflow: hidden; background: #0d1b3a; user-select: none; }
+    .winter > svg.land, .winter > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .winter .catch { position: absolute; top: -60px; width: 52px; height: 52px; margin-left: -26px; display: flex; align-items: center; justify-content: center; font-size: 30px; color: #fff; cursor: pointer; text-shadow: 0 0 10px #bfe3ff, 0 0 22px #7fb8ff; animation: catchFall linear forwards; border: 0; background: none; padding: 0; }
+    .winter .catch span { display: block; animation: sway 2.4s ease-in-out infinite alternate, spin 6s linear infinite; }
+    @keyframes catchFall { to { transform: translateY(calc(clamp(300px, 52vh, 420px) + 80px)); } }
+    @keyframes sway { from { margin-left: -14px; } to { margin-left: 14px; } }
+    @keyframes spin { to { rotate: 360deg; } }
+    .winter .burst { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px #bfe3ff; pointer-events: none; animation: burst .7s ease-out forwards; }
+    @keyframes burst { to { transform: translate(var(--dx), var(--dy)) scale(.3); opacity: 0; } }
+    .winter .words { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 16px 12px; background: linear-gradient(rgba(10, 20, 50, 0), rgba(10, 20, 50, .6)); text-align: center; font-family: "Caveat", cursive; font-weight: 700; font-size: clamp(1.5rem, 1rem + 2vw, 2.2rem); color: #fff; text-shadow: 0 2px 10px rgba(10, 20, 50, .9); pointer-events: none; }
+    .winter .words span { display: inline-block; margin: 0 .15em; animation: wordIn .6s cubic-bezier(.2,.8,.3,1.3) both; }
+    @keyframes wordIn { from { opacity: 0; transform: translateY(-30px) scale(.6); filter: blur(4px); } }
+    .winter .couple { opacity: 0; transition: opacity 2s 0.6s; }
+    .winter.done .couple { opacity: 1; }
+    .winter .glow { opacity: 0; transition: opacity 3s; }
+    .winter.done .glow { opacity: 1; }
+    .winter .heart { transform-box: fill-box; transform-origin: center; animation: beat 1.4s ease-in-out infinite; }
+    @keyframes beat { 50% { transform: scale(1.25); } }
+    .winter .count { position: absolute; top: 10px; right: 12px; font-size: .85rem; color: rgba(255,255,255,.8); background: rgba(0,0,0,.25); padding: 3px 10px; border-radius: 999px; }
+    @media (prefers-reduced-motion: reduce) { .winter .catch { animation-duration: 14s !important; } .winter .catch span { animation: none; } }
     .sentence { min-height: 2.2em; font-size: 1.3rem; font-weight: 700; color: var(--text); }
     .sentence span { animation: pop .3s ease; display: inline-block; margin: 0 .2em; }
     @media (prefers-reduced-motion: reduce) { .snowbox .f { animation-duration: 12s !important; } }
@@ -949,7 +966,7 @@
           <p>Long distance in numbers. Every one of these was worth it.</p>
           <div class="story" id="story">
             <div class="story-card" id="storyCard"><span class="v"></span><span class="l"></span><span class="n"></span></div>
-            <div class="story-nav"><div class="dots" id="storyDots"></div><button class="btn ghost" id="storyNext" type="button">Next ›</button></div>
+            <div class="story-nav"><div class="dots" id="storyDots"></div><button class="btn ghost" id="storyNext" type="button" hidden>See again ↺</button></div>
           </div>
           <div class="after" id="after">
             <p>And because numbers aren't everything…</p>
@@ -971,7 +988,7 @@
             dots.querySelectorAll("i").forEach((d, m) => d.classList.toggle("on", m <= k));
             const target = +st.v;
             const done = () => {
-              if (k === JOURNEY.length - 1) { after.classList.add("on"); next.textContent = "See again ↺"; }
+              if (k === JOURNEY.length - 1) { after.classList.add("on"); next.hidden = false; }
               else timer = setTimeout(() => { if (document.body.contains(card)) show(k + 1); }, 2600);
             };
             if (isNaN(target)) { v.textContent = st.v; done(); return; }
@@ -979,7 +996,7 @@
             const step = (t) => { const q = Math.min(1, (t - t0) / dur); v.textContent = Math.round(target * (1 - (1 - q) ** 3)).toLocaleString("en-US") + (q === 1 ? st.s || "" : ""); if (q < 1) raf = requestAnimationFrame(step); else done(); };
             raf = requestAnimationFrame(step);
           };
-          next.onclick = () => { if (idx >= JOURNEY.length - 1) { next.textContent = "Next ›"; show(0); } else show(idx + 1); };
+          next.onclick = () => { next.hidden = true; show(0); };
           show(0);
           root.querySelector("#couponBtn").onclick = (e) => { root.querySelector("#coupon").classList.add("on"); e.target.remove(); };
         },
@@ -989,27 +1006,84 @@
         emoji: "❄️",
         html: `<div class="day">
           <h3>The first snow</h3>
-          <p>Catch the falling snowflakes. Each one carries a word.</p>
-          <div class="snowbox" id="snowbox"></div>
-          <p class="sentence" id="sentence"></p>
-          <div class="ph">the sentence the snowflakes spell, set in SNOW_SENTENCE</div>
+          <p>Catch the falling snowflakes ❄ Each one carries a word.</p>
+          <div class="winter" id="winter">
+            <svg class="land" viewBox="0 0 640 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+              <defs>
+                <linearGradient id="wSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1630"/><stop offset=".55" stop-color="#2b3f78"/><stop offset="1" stop-color="#8c8fc4"/></linearGradient>
+                <radialGradient id="wMoon"><stop offset="0" stop-color="#fffbe8"/><stop offset=".5" stop-color="#fff3c4" stop-opacity=".5"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient>
+                <radialGradient id="wWarm"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient>
+                <linearGradient id="wAurora" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5effc0" stop-opacity="0"/><stop offset=".5" stop-color="#5effc0" stop-opacity=".35"/><stop offset="1" stop-color="#c77dff" stop-opacity="0"/></linearGradient>
+              </defs>
+              <rect width="640" height="320" fill="url(#wSky)"/>
+              <path class="glow" d="M0 70 C150 20 300 110 450 50 S620 60 640 40 V110 C520 140 400 90 300 130 S100 110 0 140Z" fill="url(#wAurora)"/>
+              ${Array.from({ length: 45 }, (_, k) => `<circle cx="${(k * 137) % 640}" cy="${(k * 53) % 150}" r="${k % 5 ? 0.8 : 1.4}" fill="#fff" opacity="${0.4 + (k % 3) * 0.2}"/>`).join("")}
+              <circle cx="520" cy="60" r="60" fill="url(#wMoon)"/><circle cx="520" cy="60" r="20" fill="#fffbe8"/>
+              <path d="M0 200 L70 130 L120 170 L190 100 L260 165 L330 115 L400 170 L470 120 L540 175 L600 140 L640 165 V320 H0Z" fill="#4d5c94"/>
+              <path d="M70 130 L58 142 L70 138 L82 146Z M190 100 L174 116 L190 110 L204 120Z M330 115 L316 128 L330 124 L344 132Z M470 120 L456 133 L470 128 L484 137Z" fill="#eef4ff"/>
+              <path d="M0 235 C120 205 220 225 320 212 S520 200 640 222 V320 H0Z" fill="#c9d8f0"/>
+              <g transform="translate(70 232) scale(1.1)"><path d="M0 -60 L-18 -20 H-9 L-24 10 H-12 L-30 40 H30 L12 10 H24 L9 -20 H18Z" fill="#14324a"/><path d="M0 -60 L-10 -38 L0 -42 L10 -38Z M-12 -20 L-20 -6 L-6 -12Z M8 -16 L18 -4 L4 -8Z M-16 14 L-26 30 L-8 20Z M12 16 L24 30 L6 22Z" fill="#e8f1fb"/><rect x="-4" y="40" width="8" height="10" fill="#2a1d16"/></g><g transform="translate(118 244) scale(0.8)"><path d="M0 -60 L-18 -20 H-9 L-24 10 H-12 L-30 40 H30 L12 10 H24 L9 -20 H18Z" fill="#14324a"/><path d="M0 -60 L-10 -38 L0 -42 L10 -38Z M-12 -20 L-20 -6 L-6 -12Z M8 -16 L18 -4 L4 -8Z M-16 14 L-26 30 L-8 20Z M12 16 L24 30 L6 22Z" fill="#e8f1fb"/><rect x="-4" y="40" width="8" height="10" fill="#2a1d16"/></g><g transform="translate(560 236) scale(1.2)"><path d="M0 -60 L-18 -20 H-9 L-24 10 H-12 L-30 40 H30 L12 10 H24 L9 -20 H18Z" fill="#14324a"/><path d="M0 -60 L-10 -38 L0 -42 L10 -38Z M-12 -20 L-20 -6 L-6 -12Z M8 -16 L18 -4 L4 -8Z M-16 14 L-26 30 L-8 20Z M12 16 L24 30 L6 22Z" fill="#e8f1fb"/><rect x="-4" y="40" width="8" height="10" fill="#2a1d16"/></g><g transform="translate(610 248) scale(0.85)"><path d="M0 -60 L-18 -20 H-9 L-24 10 H-12 L-30 40 H30 L12 10 H24 L9 -20 H18Z" fill="#14324a"/><path d="M0 -60 L-10 -38 L0 -42 L10 -38Z M-12 -20 L-20 -6 L-6 -12Z M8 -16 L18 -4 L4 -8Z M-16 14 L-26 30 L-8 20Z M12 16 L24 30 L6 22Z" fill="#e8f1fb"/><rect x="-4" y="40" width="8" height="10" fill="#2a1d16"/></g><g transform="translate(500 252) scale(0.7)"><path d="M0 -60 L-18 -20 H-9 L-24 10 H-12 L-30 40 H30 L12 10 H24 L9 -20 H18Z" fill="#14324a"/><path d="M0 -60 L-10 -38 L0 -42 L10 -38Z M-12 -20 L-20 -6 L-6 -12Z M8 -16 L18 -4 L4 -8Z M-16 14 L-26 30 L-8 20Z M12 16 L24 30 L6 22Z" fill="#e8f1fb"/><rect x="-4" y="40" width="8" height="10" fill="#2a1d16"/></g><g transform="translate(30 252) scale(0.75)"><path d="M0 -60 L-18 -20 H-9 L-24 10 H-12 L-30 40 H30 L12 10 H24 L9 -20 H18Z" fill="#14324a"/><path d="M0 -60 L-10 -38 L0 -42 L10 -38Z M-12 -20 L-20 -6 L-6 -12Z M8 -16 L18 -4 L4 -8Z M-16 14 L-26 30 L-8 20Z M12 16 L24 30 L6 22Z" fill="#e8f1fb"/><rect x="-4" y="40" width="8" height="10" fill="#2a1d16"/></g>
+              <g transform="translate(330 220)">
+                <ellipse cx="0" cy="8" rx="80" ry="30" fill="url(#wWarm)"/>
+                <rect x="-34" y="-26" width="68" height="40" fill="#5a3a2a"/>
+                <path d="M-44 -24 L0 -56 L44 -24Z" fill="#eaf2ff"/><path d="M-40 -24 L0 -52 L40 -24 L36 -20 L0 -46 L-36 -20Z" fill="#cfdcf0"/>
+                <rect x="14" y="-62" width="9" height="20" fill="#4a2f22"/><rect x="12" y="-64" width="13" height="5" fill="#eaf2ff"/>
+                <rect x="-24" y="-14" width="14" height="12" fill="#ffcf7a"/><rect x="10" y="-14" width="14" height="12" fill="#ffcf7a"/><rect x="-6" y="-8" width="12" height="22" fill="#3a2418"/>
+                <circle cx="22" cy="-74" r="5" fill="#fff" opacity=".25"><animate attributeName="cy" values="-70;-100" dur="4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".35;0" dur="4s" repeatCount="indefinite"/></circle>
+              </g>
+              <g class="couple" transform="translate(250 262)">
+                <path d="M-14 0 C-15 -18 -12 -26 -9 -30 C-12 -34 -12 -42 -5 -43 C1 -44 3 -38 1 -33 C4 -28 4 -18 4 0Z" fill="#1c2340"/>
+                <path d="M8 0 C6 -14 8 -22 10 -27 C6 -30 6 -38 13 -39 C19 -40 21 -33 18 -29 C22 -24 24 -10 26 0Z" fill="#7a1e3a"/>
+                <path class="heart" d="M5 -54 C4 -57 -1 -57 -1 -53 C-1 -50 5 -46 5 -46 C5 -46 11 -50 11 -53 C11 -57 6 -57 5 -54Z" fill="#ff6b8a"/>
+              </g>
+              <path d="M0 262 C140 244 260 268 400 256 S560 246 640 262 V320 H0Z" fill="#f4f8ff"/>
+            </svg>
+            <canvas aria-hidden="true"></canvas>
+            <div class="count" id="snowCount"></div>
+            <div class="words" id="sentence" aria-live="polite"></div>
+          </div>
           ${reason(31, "I love how you make ordinary moments feel special")}
         </div>`,
         init(root) {
-          const SNOW_SENTENCE = "Your sentence goes here word by word";
-          const words = SNOW_SENTENCE.split(" "), box = root.querySelector("#snowbox"), out = root.querySelector("#sentence");
-          let caught = 0;
-          const spawn = () => {
+          const SNOW_SENTENCE = "I am looking forward to kissing you in the snow for the first time ♡";
+          const words = SNOW_SENTENCE.split(" "), box = root.querySelector("#winter"), out = root.querySelector("#sentence"), count = root.querySelector("#snowCount");
+          const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+          // gentle background snow
+          const cv = box.querySelector("canvas"), cx = cv.getContext("2d");
+          const fit = () => { cv.width = box.clientWidth; cv.height = box.clientHeight; };
+          fit();
+          const bg = Array.from({ length: 90 }, () => ({ x: Math.random() * cv.width, y: Math.random() * cv.height, r: Math.random() * 1.8 + 0.5, v: Math.random() * 0.5 + 0.2, p: Math.random() * 6 }));
+          const tick = () => {
             if (!document.body.contains(box)) return;
+            cx.clearRect(0, 0, cv.width, cv.height); cx.fillStyle = "rgba(255,255,255,.8)";
+            for (const f of bg) { f.y += f.v; f.p += 0.01; f.x += Math.sin(f.p) * 0.3; if (f.y > cv.height) { f.y = -3; f.x = Math.random() * cv.width; } cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 7); cx.fill(); }
+            if (!reduced) requestAnimationFrame(tick);
+          };
+          tick();
+          let caught = 0;
+          const upd = () => { count.textContent = `${caught} / ${words.length} ❄`; };
+          upd();
+          const catchIt = (f) => {
             if (caught >= words.length) return;
-            const f = document.createElement("span");
-            f.className = "f"; f.textContent = "❄";
-            f.style.left = 5 + Math.random() * 85 + "%";
-            f.style.animationDuration = 5 + Math.random() * 3 + "s";
-            f.onclick = () => { if (caught < words.length) { const w = document.createElement("span"); w.textContent = words[caught++]; out.appendChild(w); } f.remove(); if (caught === words.length) out.insertAdjacentHTML("beforeend", " 💙"); };
-            f.addEventListener("animationend", () => f.remove());
+            const b = box.getBoundingClientRect(), r = f.getBoundingClientRect();
+            const x = r.left + r.width / 2 - b.left, y = r.top + r.height / 2 - b.top;
+            for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2, d = 26 + Math.random() * 18, sp = document.createElement("i"); sp.className = "burst"; sp.style.left = x + "px"; sp.style.top = y + "px"; sp.style.setProperty("--dx", Math.cos(a) * d + "px"); sp.style.setProperty("--dy", Math.sin(a) * d + "px"); box.appendChild(sp); setTimeout(() => sp.remove(), 750); }
+            const w = document.createElement("span"); w.textContent = words[caught++]; out.appendChild(w);
+            f.remove(); upd();
+            if (caught === words.length) { box.classList.add("done"); count.textContent = "♡"; box.querySelectorAll(".catch").forEach((c) => c.remove()); }
+          };
+          const spawn = () => {
+            if (!document.body.contains(box) || caught >= words.length) return;
+            const f = document.createElement("button");
+            f.type = "button"; f.className = "catch"; f.setAttribute("aria-label", "Catch a snowflake");
+            f.innerHTML = "<span>❄</span>";
+            f.style.left = 8 + Math.random() * 84 + "%";
+            f.style.animationDuration = 6 + Math.random() * 3 + "s";
+            f.addEventListener("pointerdown", (e) => { e.preventDefault(); catchIt(f); });
+            f.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") catchIt(f); });
+            f.addEventListener("animationend", (e) => { if (e.animationName === "catchFall") f.remove(); });
             box.appendChild(f);
-            setTimeout(spawn, 700);
+            setTimeout(spawn, 900);
           };
           spawn();
         },
