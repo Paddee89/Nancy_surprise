@@ -586,8 +586,11 @@
     .tot-list li { padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.08); color: var(--secondary-text); }
     .tot-list b { color: var(--text); }
     /* jigsaw */
-    .jig { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; width: min(390px, 100%); aspect-ratio: 1; margin: 12px auto; }
-    .jig button { border: 0; padding: 0; border-radius: 4px; cursor: pointer; background-size: 300% 300%; font: 700 1.4rem system-ui; color: rgba(255,255,255,.85); text-shadow: 0 1px 3px #000; }
+    .jig { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; width: min(380px, 100%, 48vh); aspect-ratio: 3 / 4; margin: 12px auto; }
+    .jig button { border: 0; padding: 0; border-radius: 3px; cursor: pointer; background-size: 400% 500%; background-color: #1d3b5c; transition: filter .15s; }
+    .jig button:hover { filter: brightness(1.15); }
+    .jig .peek { position: absolute; inset: 0; background: url("day28.jpg") center / cover; opacity: 0; pointer-events: none; transition: opacity .25s; border-radius: 4px; }
+    .jig.peeking .peek { opacity: 1; }
     .jig button.sel { outline: 3px solid var(--gold); outline-offset: -3px; }
     .jig.done { gap: 0; }
     .jig.done button { border-radius: 0; color: transparent; text-shadow: none; }
@@ -817,25 +820,29 @@
           <h3>Put us back together</h3>
           <p>Tap two pieces to swap them until the picture is complete.</p>
           <div class="jig" id="jig"></div>
+          <button class="btn ghost" id="jigPeek" type="button">Hold to peek at the photo</button>
           <p id="jigMsg" class="sentence"></p>
-          <div class="ph">a square photo of the two of you, file name day4-puzzle.jpg</div>
           ${reason(28, "I love that you make me feel safe being completely myself")}
         </div>`,
         init(root) {
-          const jig = root.querySelector("#jig"), msg = root.querySelector("#jigMsg");
-          const img = "day4-puzzle.jpg";
-          let order = [0, 1, 2, 3, 4, 5, 6, 7, 8];
-          do { order.sort(() => Math.random() - 0.5); } while (order.every((v, i) => v === i));
+          const jig = root.querySelector("#jig"), msg = root.querySelector("#jigMsg"), peek = root.querySelector("#jigPeek");
+          const img = "day28.jpg", COLS = 4, ROWS = 5, N = COLS * ROWS;
+          let order = [...Array(N).keys()];
+          do { for (let k = N - 1; k > 0; k--) { const r = Math.floor(Math.random() * (k + 1)); [order[k], order[r]] = [order[r], order[k]]; } } while (order.some((v, i) => v === i) && order.filter((v, i) => v === i).length > 2);
           let sel = null;
           const draw = () => {
-            jig.innerHTML = order.map((p, i) => `<button data-i="${i}" aria-label="Piece ${p + 1}" style="background-image:url('${img}'),linear-gradient(135deg,hsl(${p * 40},60%,45%),hsl(${p * 40 + 30},60%,30%));background-position:${(p % 3) * 50}% ${Math.floor(p / 3) * 50}%, center">${p + 1}</button>`).join("");
+            jig.innerHTML = order.map((p, i) => `<button data-i="${i}" aria-label="Piece ${i + 1}" style="background-image:url('${img}');background-position:${((p % COLS) / (COLS - 1)) * 100}% ${(Math.floor(p / COLS) / (ROWS - 1)) * 100}%"></button>`).join("") + `<div class="peek"></div>`;
             jig.querySelectorAll("button").forEach((b) => b.onclick = () => {
+              if (jig.classList.contains("done")) return;
               const i = +b.dataset.i;
               if (sel === null) { sel = i; b.classList.add("sel"); return; }
               [order[sel], order[i]] = [order[i], order[sel]]; sel = null; draw();
-              if (order.every((v, k) => v === k)) { jig.classList.add("done"); msg.textContent = "Perfect fit, just like us 💖"; }
+              if (order.every((v, k) => v === k)) { jig.classList.add("done"); peek.remove(); msg.textContent = "Perfect fit, just like us 💖"; }
             });
           };
+          const on = (e) => { e.preventDefault(); jig.classList.add("peeking"); }, off = () => jig.classList.remove("peeking");
+          peek.addEventListener("pointerdown", on);
+          ["pointerup", "pointerleave", "pointercancel"].forEach((t) => peek.addEventListener(t, off));
           draw();
         },
       },
