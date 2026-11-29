@@ -606,7 +606,9 @@
     .pc-petals i { position: absolute; top: -8%; width: 9px; height: 7px; border-radius: 70% 0 70% 0; background: #ffc2d1; opacity: .9; animation: petal 6s linear infinite; }
     @keyframes petal { 0% { transform: translate(0, 0) rotate(0); } 100% { transform: translate(-40px, 260px) rotate(540deg); opacity: .2; } }
     .pc-back { transform: rotateY(180deg); background: linear-gradient(160deg, #fffaf0, #f3e6c8); color: #3b2512; display: grid; grid-template-columns: 1.5fr 1fr; gap: 0; text-align: left; }
-    .pc-msg { padding: 6% 5%; border-right: 1.5px solid rgba(91, 58, 30, .3); font-family: "Caveat", cursive; font-size: clamp(1rem, .8rem + 1vw, 1.4rem); line-height: 1.25; overflow: auto; }
+    .pc-msg { padding: 4% 4% 3% 5%; border-right: 1.5px solid rgba(91, 58, 30, .3); font-family: "Caveat", cursive; font-size: clamp(.72rem, .4rem + 1.15vw, 1.18rem); line-height: 1.12; overflow: auto; }
+    .modal-body .pc-msg p { margin: 0 0 .35em; color: #3b2512; }
+    .modal-body .pc-msg .pc-sig { text-align: right; margin: 0; }
     .pc-msg .ph { font-family: system-ui, sans-serif; font-size: .8rem; }
     .pc-side { position: relative; padding: 6% 7%; display: flex; flex-direction: column; justify-content: space-between; }
     .pc-stamp { align-self: flex-end; width: 26%; min-width: 42px; aspect-ratio: 4 / 5; background: #fff; border: 3px dotted #e9d6b0; outline: 1px solid #c9a56a; display: grid; place-items: center; font-size: clamp(1rem, 3vw, 1.5rem); line-height: 1; padding: 2px; }
@@ -615,6 +617,15 @@
     .pc-addr { display: flex; flex-direction: column; gap: 4px; font-family: "Caveat", cursive; font-size: clamp(.95rem, .8rem + .7vw, 1.25rem); }
     .pc-addr span { border-bottom: 1px solid rgba(91, 58, 30, .35); }
     .pc-hint { font-size: .85rem; color: var(--secondary-text); }
+    @media (max-width: 560px) {
+      .pc { aspect-ratio: 3 / 4; }
+      .pc-back { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+      .pc-msg { border-right: 0; border-bottom: 1.5px solid rgba(91, 58, 30, .3); font-size: 1rem; line-height: 1.08; padding: 6% 6% 3%; }
+      .pc-side { flex-direction: row; align-items: flex-end; padding: 4% 6% 6%; gap: 10px; }
+      .pc-addr { order: -1; flex: 1; font-size: 1rem; }
+      .pc-stamp { width: 52px; }
+      .pc-mark { top: auto; bottom: 30%; right: 22%; width: 56px; height: 56px; }
+    }
     /* Day 13 drawing night */
     .modal-body a.btn { color: #fff; text-decoration: none; display: inline-block; }
     .doodle { width: 150px; display: block; margin: 0 auto; }
@@ -622,6 +633,24 @@
     .doodle .d2 { stroke: var(--gold); stroke-width: 4; animation-delay: 2s; animation-duration: 1.4s; }
     @keyframes draw { to { stroke-dashoffset: 0; } }
     @media (prefers-reduced-motion: reduce) { .vinyl, .pc-petals i { animation: none; } .doodle path { animation: none; stroke-dashoffset: 0; } }
+    /* Plant next to the tree */
+    #tree .plant { cursor: pointer; outline: none; }
+    #tree .plant.grow .stalk { animation: grow .9s cubic-bezier(.3, 1.6, .5, 1); transform-box: fill-box; transform-origin: 50% 100%; }
+    @keyframes grow { from { transform: scaleY(.9); } }
+    #tree .plant .ask { animation: pulse 1.6s ease-in-out infinite; }
+    #tree .plant .can { transform-box: fill-box; transform-origin: 80% 80%; animation: pour 1.6s ease-in-out both; }
+    @keyframes pour { 0% { opacity: 0; transform: translate(30px, -20px); } 20% { opacity: 1; transform: none; } 35%, 75% { transform: rotate(-35deg); } 100% { opacity: 0; transform: rotate(0); } }
+    #tree .plant .drip { animation: drip .7s ease-in infinite; opacity: 0; }
+    @keyframes drip { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(46px); } }
+    #tree .plant .bloom { transform-box: fill-box; transform-origin: center; animation: bloom 1.2s cubic-bezier(.3, 1.6, .5, 1) both; }
+    @keyframes bloom { from { transform: scale(0) rotate(-60deg); } }
+    .sprout { width: 110px; display: block; margin: 0 auto; }
+    .sprout .sp-stem { stroke-dasharray: 40; stroke-dashoffset: 40; animation: spStem 1s .2s ease forwards; }
+    .sprout .sp-leaf { transform-box: fill-box; transform: scale(0); animation: spLeaf .7s 1s cubic-bezier(.3, 1.6, .5, 1) forwards; }
+    .sprout .sp-leaf.l { transform-origin: 100% 60%; } .sprout .sp-leaf.r { transform-origin: 0 80%; animation-delay: 1.2s; }
+    @keyframes spStem { to { stroke-dashoffset: 0; } }
+    @keyframes spLeaf { to { transform: scale(1); } }
+    @media (prefers-reduced-motion: reduce) { .sprout .sp-stem, .sprout .sp-leaf { animation: none; stroke-dashoffset: 0; transform: none; } }
     /* ------- WEEK 1 CONTENT -------- */
     .day { max-width: 760px; margin: 0 auto; text-align: center; color: var(--text); }
     .day h3 { font-size: 1.35rem; margin: 4px 0 6px; }
@@ -799,7 +828,7 @@
     <aside class="tree-card" aria-label="Christmas tree">
       <div class="tree-title">Our tree</div>
       <div class="tree-sub" id="treeSub">Every opened day hangs a new ornament.</div>
-      <svg id="tree" viewBox="0 30 600 720" role="img" aria-label="Christmas tree with ornaments"></svg>
+      <svg id="tree" viewBox="-70 30 740 720" role="img" aria-label="Christmas tree with ornaments"></svg>
       <div class="flight" id="flight" hidden>
         <svg viewBox="0 0 300 66" role="img" aria-label="Plane from San José to Frankfurt, landing December 19">
           <path class="fl-path" id="flPath" d="M22 46 Q150 -6 278 46"/>
@@ -949,33 +978,19 @@
         </div>`,
       },
       2: {
-        title: "Day 2 – Scratch & Win",
-        emoji: "🪙",
+        title: "Day 2 – Our Little Plant",
+        emoji: "🌱",
         html: `<div class="day">
-          <h3>Scratch me</h3>
-          <p>Rub the gold away with your finger or mouse.</p>
-          <div class="scratch photo" id="scratch"><span class="scratch-msg">You scratched to reveal the real treasure: It's the relationship we built.</span><canvas></canvas></div>
+          <svg class="sprout" viewBox="0 0 120 120" aria-hidden="true"><path d="M30 78 H90 L84 112 H36Z" fill="#c2693e"/><rect x="26" y="72" width="68" height="10" rx="3" fill="#d9804f"/><path class="sp-stem" d="M60 74 C60 62 58 54 60 44" stroke="#5cb85c" stroke-width="4" fill="none" stroke-linecap="round"/><path class="sp-leaf l" d="M60 50 C50 38 38 42 36 46 C42 54 54 54 60 50Z" fill="#6fd08c"/><path class="sp-leaf r" d="M60 46 C68 32 82 34 84 38 C80 48 68 50 60 46Z" fill="#5cb85c"/></svg>
+          <h3>Our little plant</h3>
+          <p>It lives next to our tree now. Water it every day and it grows a bit more, all the way to Christmas Eve. Let's see what it turns into.</p>
+          <button class="btn" type="button" id="waterNow">Water it now 💧</button>
           ${reason(26, "I love how supportive you are")}
         </div>`,
         init(root) {
-          const box = root.querySelector("#scratch"), cv = box.querySelector("canvas"), cx = cv.getContext("2d");
-          const r = box.getBoundingClientRect(); cv.width = r.width; cv.height = r.height;
-          const g = cx.createLinearGradient(0, 0, cv.width, cv.height);
-          g.addColorStop(0, "#fff1b8"); g.addColorStop(0.5, "#e0b045"); g.addColorStop(1, "#a87a22");
-          cx.fillStyle = g; cx.fillRect(0, 0, cv.width, cv.height);
-          cx.fillStyle = "rgba(90,60,10,.6)"; cx.font = "700 20px system-ui"; cx.textAlign = "center";
-          cx.fillText("✦ scratch here ✦", cv.width / 2, cv.height / 2 + 7);
-          cx.globalCompositeOperation = "destination-out";
-          let down = false;
-          const scratch = (e) => { const b = cv.getBoundingClientRect(); cx.beginPath(); cx.arc(e.clientX - b.left, e.clientY - b.top, 22, 0, 7); cx.fill(); };
-          cv.addEventListener("pointerdown", (e) => { down = true; cv.setPointerCapture(e.pointerId); scratch(e); });
-          cv.addEventListener("pointermove", (e) => down && scratch(e));
-          cv.addEventListener("pointerup", () => {
-            down = false;
-            const d = cx.getImageData(0, 0, cv.width, cv.height).data; let clear = 0;
-            for (let i = 3; i < d.length; i += 64) if (d[i] === 0) clear++;
-            if (clear / (d.length / 64) > 0.4) { cv.style.transition = "opacity .8s"; cv.style.opacity = 0; cv.style.pointerEvents = "none"; }
-          });
+          const b = root.querySelector("#waterNow");
+          if (!plantCanWater()) { b.textContent = "Watered today ✓"; b.disabled = true; }
+          b.onclick = () => { closeModal(); setTimeout(waterPlant, 700); };
         },
       },
       3: {
@@ -1300,7 +1315,7 @@
               <span class="pc-petals" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i style="left:${5 + i * 9.5}%;animation-delay:${(i * 0.7) % 5}s;animation-duration:${5 + (i % 3)}s"></i>`).join("")}</span>
             </div>
             <div class="pc-face pc-back">
-              <div class="pc-msg"><div class="ph">The postcard text goes here (we're writing it together)</div></div>
+              <div class="pc-msg"><p>Konnichiwa, my love! 🌸</p><p>Greetings from Kyoto. Today we got lost in the bamboo forest, walked through a thousand red gates, and you laughed at me bowing to every deer in Nara. Tonight I'm cooking us a delicious Japanese dinner in our little ryokan while we watch the city lights.</p><p>I can't believe we finally made it here together, and this time we will be flying back to our home together.</p><p>Wish you were… oh wait, you're right next to me.</p><p class="pc-sig">♡ Patricio</p></div>
               <div class="pc-side">
                 <div class="pc-stamp"><span>🌸</span><small>JAPAN</small></div>
                 <div class="pc-mark">THE<br>FUTURE<br>✿</div>
@@ -1330,6 +1345,36 @@
           <p class="wl-small" style="margin-top:12px">One of us makes a room and sends the invite link.</p>
           ${reason(37, "I love how you make me laugh when I least expect it")}
         </div>`,
+      },
+      11: {
+        title: "Day 11 – Scratch & Win",
+        emoji: "🪙",
+        html: `<div class="day">
+          <h3>Scratch me</h3>
+          <p>Rub the gold away with your finger or mouse.</p>
+          <div class="scratch photo" id="scratch"><span class="scratch-msg">You scratched to reveal the real treasure: It's the relationship we built.</span><canvas></canvas></div>
+          ${reason(35, "I love how you cheer for my goals like they are your own")}
+        </div>`,
+        init(root) {
+          const box = root.querySelector("#scratch"), cv = box.querySelector("canvas"), cx = cv.getContext("2d");
+          const r = box.getBoundingClientRect(); cv.width = r.width; cv.height = r.height;
+          const g = cx.createLinearGradient(0, 0, cv.width, cv.height);
+          g.addColorStop(0, "#fff1b8"); g.addColorStop(0.5, "#e0b045"); g.addColorStop(1, "#a87a22");
+          cx.fillStyle = g; cx.fillRect(0, 0, cv.width, cv.height);
+          cx.fillStyle = "rgba(90,60,10,.6)"; cx.font = "700 20px system-ui"; cx.textAlign = "center";
+          cx.fillText("✦ scratch here ✦", cv.width / 2, cv.height / 2 + 7);
+          cx.globalCompositeOperation = "destination-out";
+          let down = false;
+          const scratch = (e) => { const b = cv.getBoundingClientRect(); cx.beginPath(); cx.arc(e.clientX - b.left, e.clientY - b.top, 22, 0, 7); cx.fill(); };
+          cv.addEventListener("pointerdown", (e) => { down = true; cv.setPointerCapture(e.pointerId); scratch(e); });
+          cv.addEventListener("pointermove", (e) => down && scratch(e));
+          cv.addEventListener("pointerup", () => {
+            down = false;
+            const d = cx.getImageData(0, 0, cv.width, cv.height).data; let clear = 0;
+            for (let i = 3; i < d.length; i += 64) if (d[i] === 0) clear++;
+            if (clear / (d.length / 64) > 0.4) { cv.style.transition = "opacity .8s"; cv.style.opacity = 0; cv.style.pointerEvents = "none"; }
+          });
+        },
       },
       12: {
         title: "Day 12 – On the Same Wavelength",
@@ -1430,7 +1475,7 @@
       },
     });
     // Week-1 ornaments for the tree (days without one get a plain bauble)
-    const ORNAMENTS = { 1: "heart", 2: "coin", 3: "dice", 4: "puzzle", 5: "bottle", 6: "globe", 7: "flake", 8: "letter", 9: "record", 10: "sakura", 12: "meter", 13: "palette" };
+    const ORNAMENTS = { 1: "heart", 2: "sprout", 3: "dice", 4: "puzzle", 5: "bottle", 6: "globe", 7: "flake", 8: "letter", 9: "record", 10: "sakura", 11: "coin", 12: "meter", 13: "palette" };
     // --- Build calendar dynamically ---
     const grid = document.getElementById("calendarGrid");
     const modalBackdrop = document.getElementById("modalBackdrop");
@@ -1569,6 +1614,7 @@
         record: `${ring(4)}<circle cx="0" cy="26" r="19" fill="#151515"/><circle cx="0" cy="26" r="14" fill="none" stroke="#333" stroke-width="1"/><circle cx="0" cy="26" r="10" fill="none" stroke="#333" stroke-width="1"/><circle cx="0" cy="26" r="6" fill="url(#tRed)"/><circle cx="0" cy="26" r="1.3" fill="#111"/>${shine(-9, 18, 4)}`,
         sakura: `${ring(3)}<line x1="0" y1="6" x2="0" y2="10" stroke="url(#tGoldL)" stroke-width="1"/><g transform="translate(0 27)">${[0, 72, 144, 216, 288].map((a) => `<path d="M0 -2 C-9 -6 -9 -16 -3 -18 L0 -15 L3 -18 C9 -16 9 -6 0 -2Z" fill="#ffc2d1" stroke="#ff8fa3" stroke-width=".8" transform="rotate(${a})"/>`).join("")}<circle r="3.5" fill="#f4c95d"/></g>`,
         palette: `${ring(4)}<path d="M0 8 C14 8 21 18 21 27 C21 34 16 36 11 34 C6 32 4 36 6 40 C8 44 4 46 0 46 C-12 46 -21 37 -21 27 C-21 16 -12 8 0 8Z" fill="#f3e2bf" stroke="#c9a56a" stroke-width="1"/>${[["#e63946", -11, 22], ["#3a86ff", -3, 16], ["#2ecc71", 8, 18], ["#f4c95d", -12, 33]].map(([c, x, y]) => `<circle cx="${x}" cy="${y}" r="3.6" fill="${c}"/>`).join("")}`,
+        sprout: `${ring(3)}<line x1="0" y1="6" x2="0" y2="12" stroke="url(#tGoldL)" stroke-width="1"/><path d="M-14 30 H14 L11 46 H-11Z" fill="#c2693e"/><rect x="-16" y="27" width="32" height="6" rx="2" fill="#d9804f"/><path d="M0 28 C0 22 -1 19 0 15" stroke="#5cb85c" stroke-width="2.2" fill="none"/><path d="M0 19 C-5 12 -12 14 -13 16 C-10 21 -3 21 0 19Z" fill="#6fd08c"/><path d="M0 17 C4 9 12 10 13 12 C11 18 4 19 0 17Z" fill="#5cb85c"/>`,
         meter: `${ring(4)}<circle cx="0" cy="27" r="19" fill="url(#tBlue)"/><path d="M-13 32 A13 13 0 0 1 13 32" fill="none" stroke="#fff" stroke-width="5" opacity=".25"/><path d="M-13 32 A13 13 0 0 1 -4 19.6" fill="none" stroke="#ff8fa3" stroke-width="5"/><path d="M-4 19.6 A13 13 0 0 1 6 19.8" fill="none" stroke="#f4c95d" stroke-width="5"/><path d="M6 19.8 A13 13 0 0 1 13 32" fill="none" stroke="#5effc0" stroke-width="5"/><line x1="0" y1="32" x2="7" y2="21" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="0" cy="32" r="2.5" fill="#fff"/>${shine(-9, 19, 4)}`,
         flake: `${ring(3)}<g stroke="#f1f5ff" stroke-width="2.2" stroke-linecap="round" filter="url(#tGlow)">${[0, 60, 120, 180, 240, 300].map((a) => `<g transform="rotate(${a} 0 26)"><line x1="0" y1="26" x2="0" y2="7"/><line x1="0" y1="13" x2="-5" y2="9"/><line x1="0" y1="13" x2="5" y2="9"/><line x1="0" y1="19" x2="-4" y2="16"/><line x1="0" y1="19" x2="4" y2="16"/></g>`).join("")}</g>`,
       };
@@ -1620,6 +1666,7 @@
         ? `<g class="orn slot slot-today" tabindex="0" role="button" aria-label="Open today's door, day 24" data-day="24"><circle class="pulse" cx="300" cy="52" r="40" fill="url(#tHalo)"/><path d="${starPath(300, 52, 30, 12)}" fill="rgba(11,23,36,.4)" stroke="#f4c95d" stroke-dasharray="3 3"/><text x="300" y="56" text-anchor="middle" style="fill:#f4c95d">24</text></g>`
         : `<g class="slot"><path d="${starPath(300, 52, 30, 12)}" fill="rgba(11,23,36,.4)" stroke="rgba(244,201,93,.45)" stroke-dasharray="3 3"/><text x="300" y="56" text-anchor="middle">24</text></g>`;
       svg.innerHTML = out;
+      if (typeof drawPlant === "function") drawPlant();
       const n = [...Array(Math.min(openedUpTo, 24))].filter((_, i) => isHung(i + 1)).length;
       document.getElementById("treeSub").textContent =
         openedUpTo === 0 ? "The first ornament hangs on December 1."
@@ -1645,6 +1692,58 @@
       }).join("");
       svg.appendChild(g);
       setTimeout(() => g.remove(), 1200);
+    }
+
+    // ======== Plant next to the tree (from day 2): water once a day, it grows until Dec 24 ========
+    const WATER_KEY = "advent2026-water";
+    const watered = new Set();
+    if (SIMULATE_DAY) { for (let d = 2; d < SIMULATE_DAY; d++) watered.add(d); }
+    else { try { JSON.parse(localStorage.getItem(WATER_KEY) || "[]").forEach((d) => watered.add(d)); } catch (e) {} }
+    function plantToday() { return isAdventMonth && !afterAdvent ? testCurrentDay : 0; }
+    function plantCanWater() { const t = plantToday(); return t >= 2 && t <= 24 && !watered.has(t); }
+    function plantSVG(mode) {
+      const n = watered.size, bloom = watered.has(24), X = 600, BASE = 690;
+      const h = 14 + Math.min(n, 23) * 10.5, top = BASE - h, sway = Math.sin(n) * 6;
+      let g = `<g class="stalk"><path d="M${X} ${BASE} C${X - 8} ${BASE - h * .35} ${X + 10 + sway} ${BASE - h * .7} ${X + sway} ${top}" stroke="#4caf50" stroke-width="${3 + Math.min(n, 23) * .12}" fill="none" stroke-linecap="round"/>`;
+      const leaves = Math.min(n, 16);
+      for (let i = 0; i < leaves; i++) {
+        const f = 0.12 + (i / Math.max(leaves, 1)) * 0.8, y = BASE - h * f, side = i % 2 ? 1 : -1, sz = 9 + Math.min(n, 23) * .55 - i * .25;
+        const x = X + sway * f;
+        g += `<path d="M${x} ${y} C${x + side * sz * .6} ${y - sz * 1.1} ${x + side * sz * 1.9} ${y - sz * .7} ${x + side * sz * 2.1} ${y - sz * .2} C${x + side * sz * 1.4} ${y + sz * .35} ${x + side * sz * .5} ${y + sz * .25} ${x} ${y}Z" fill="${i % 3 ? "#5cb85c" : "#6fd08c"}"/>`;
+      }
+      const tx = X + sway;
+      if (bloom) {
+        g += `<g class="${mode === "bloom" ? "bloom" : ""}">${[0, 72, 144, 216, 288].map((a) => `<path d="M${tx} ${top} C${tx - 3} ${top - 8} ${tx - 15} ${top - 9} ${tx - 15} ${top - 20} C${tx - 15} ${top - 29} ${tx - 4} ${top - 31} ${tx} ${top - 24} C${tx + 4} ${top - 31} ${tx + 15} ${top - 29} ${tx + 15} ${top - 20} C${tx + 15} ${top - 9} ${tx + 3} ${top - 8} ${tx} ${top}Z" fill="${a % 144 ? "#ff8fa3" : "#e63946"}" transform="rotate(${a} ${tx} ${top - 2})"/>`).join("")}<circle cx="${tx}" cy="${top - 2}" r="7" fill="#f4c95d"/></g>`;
+      } else if (n >= 15) {
+        const b = 5 + (n - 15) * 1.2;
+        g += `<path d="M${tx} ${top + 2} C${tx - b} ${top - b * .6} ${tx - b * .4} ${top - b * 1.8} ${tx} ${top - b * 2.2} C${tx + b * .4} ${top - b * 1.8} ${tx + b} ${top - b * .6} ${tx} ${top + 2}Z" fill="#ff8fa3" stroke="#4caf50" stroke-width="2"/>`;
+      }
+      g += `</g>`;
+      const pot = `<path d="M${X - 34} ${BASE} H${X + 34} L${X + 27} ${BASE + 46} H${X - 27}Z" fill="#c2693e"/><rect x="${X - 39}" y="${BASE - 4}" width="78" height="14" rx="4" fill="#d9804f"/><ellipse cx="${X}" cy="${BASE - 3}" rx="31" ry="4" fill="#5b3a24"/>`;
+      const can = mode === "water" ? `<g class="can"><path d="M${X - 48} ${top - 30} h34 v26 h-34z" fill="#7aa7c7" rx="4"/><path d="M${X - 14} ${top - 24} l26 -14 l3 5 l-25 15z" fill="#7aa7c7"/><path d="M${X - 46} ${top - 34} q15 -16 30 0" stroke="#5a86a6" stroke-width="4" fill="none"/></g>${[0, 1, 2, 3].map((i) => `<circle class="drip" cx="${X + 4 + i * 4}" cy="${top - 30}" r="2.6" fill="#8ecbff" style="animation-delay:${.5 + i * .18}s"/>`).join("")}` : "";
+      const ask = plantCanWater() && mode !== "water" ? `<g class="ask"><path d="M${X + 44} ${BASE - 46} c-6 8 -10 13 -10 18 a10 10 0 0 0 20 0 c0 -5 -4 -10 -10 -18z" fill="#8ecbff"/></g><text x="${X}" y="${BASE + 30}" text-anchor="middle" fill="#fff3e6" style="font:700 12px system-ui">water me</text>` : `<text x="${X}" y="${BASE + 30}" text-anchor="middle" fill="#ffd6d9" style="font:700 15px system-ui">♥</text>`;
+      return `<g class="plant${mode === "grow" || mode === "bloom" ? " grow" : ""}" tabindex="0" role="button" aria-label="Our plant${plantCanWater() ? ", tap to water it" : ", watered today"}">${g}${pot}${ask}${can}</g>`;
+    }
+    function drawPlant(mode) {
+      const svg = document.getElementById("tree");
+      svg.querySelectorAll(".plant").forEach((e) => e.remove());
+      if (!isAdventMonth || testCurrentDay < 2) return;
+      svg.insertAdjacentHTML("beforeend", plantSVG(mode));
+      const pl = svg.querySelector(".plant");
+      pl.onclick = (e) => { e.stopPropagation(); waterPlant(); };
+      pl.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); waterPlant(); } };
+    }
+    let watering = false;
+    function waterPlant() {
+      if (watering || !plantCanWater()) return;
+      watering = true;
+      drawPlant("water");
+      setTimeout(() => {
+        const t = plantToday(); watered.add(t);
+        if (!SIMULATE_DAY) { try { localStorage.setItem(WATER_KEY, JSON.stringify([...watered])); } catch (e) {} }
+        drawPlant(t === 24 ? "bloom" : "grow");
+        watering = false;
+      }, 1500);
     }
     renderTree(isAdventMonth ? testCurrentDay : 0, isAdventMonth ? testCurrentDay : 0);
     // Plane: she flies San José -> Frankfurt on Dec 19. Shown from day 8, one step closer each day.
