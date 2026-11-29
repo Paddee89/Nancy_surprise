@@ -1498,7 +1498,7 @@
             </svg>
           </div>
           <p class="pc-hint" id="craneHint"></p>
-          <div class="crane-msg" hidden><div class="ph">Patrick's message for the crane goes here</div></div>
+          <div class="crane-msg" hidden><div class="ow-card"><p>This little crane is flying to you with one wish: that from now on, we spend every Christmas time together.</p><p class="ow-sign">♡ Patricio</p></div></div>
           ${reason(38, "I love how patient you are with me on bad days")}
         </div>`,
         init(root) {
@@ -1544,7 +1544,7 @@
                 polys[0].classList.add("wing"); polys[4].classList.add("wing");
                 hint.textContent = "Ta-da! 🕊️";
                 setTimeout(() => st.classList.add("flying"), 900);
-                setTimeout(() => { msg.hidden = false; hint.textContent = "It flew off with a wish for you ✨"; }, 3400);
+                setTimeout(() => { st.hidden = true; msg.hidden = false; hint.textContent = "It flew off with a wish for you ✨"; }, 3400);
               }
             };
             requestAnimationFrame(frame);
