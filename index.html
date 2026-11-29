@@ -591,6 +591,37 @@
     .flight .fl-dot { fill: var(--gold); }
     .flight text { font: 600 11px system-ui, sans-serif; fill: var(--secondary-text); }
     .flight .fl-heart { font-size: 13px; }
+    /* Day 9 playlist */
+    .vinyl { width: 96px; margin: 0 auto 4px; animation: spin 6s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spotify { display: block; width: 100%; max-width: 560px; height: 352px; margin: 12px auto 4px; border: 0; border-radius: 12px; }
+    /* Day 10 postcard */
+    .pc-wrap { perspective: 1200px; width: min(560px, 100%); margin: 12px auto 4px; }
+    .pc { position: relative; display: block; width: 100%; aspect-ratio: 3 / 2; border: 0; padding: 0; background: none; cursor: pointer; transform-style: preserve-3d; transition: transform .9s cubic-bezier(.3, .7, .2, 1); }
+    .pc.flip { transform: rotateY(180deg); }
+    .pc:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+    .pc-face { position: absolute; inset: 0; border-radius: 10px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 12px 30px rgba(0,0,0,.45); border: 6px solid #fffaf0; }
+    .pc-front svg { display: block; width: 100%; height: 100%; }
+    .pc-greet { font: 700 21px "Caveat", cursive; fill: #fff; paint-order: stroke; stroke: rgba(91, 40, 60, .55); stroke-width: 3px; }
+    .pc-petals i { position: absolute; top: -8%; width: 9px; height: 7px; border-radius: 70% 0 70% 0; background: #ffc2d1; opacity: .9; animation: petal 6s linear infinite; }
+    @keyframes petal { 0% { transform: translate(0, 0) rotate(0); } 100% { transform: translate(-40px, 260px) rotate(540deg); opacity: .2; } }
+    .pc-back { transform: rotateY(180deg); background: linear-gradient(160deg, #fffaf0, #f3e6c8); color: #3b2512; display: grid; grid-template-columns: 1.5fr 1fr; gap: 0; text-align: left; }
+    .pc-msg { padding: 6% 5%; border-right: 1.5px solid rgba(91, 58, 30, .3); font-family: "Caveat", cursive; font-size: clamp(1rem, .8rem + 1vw, 1.4rem); line-height: 1.25; overflow: auto; }
+    .pc-msg .ph { font-family: system-ui, sans-serif; font-size: .8rem; }
+    .pc-side { position: relative; padding: 6% 7%; display: flex; flex-direction: column; justify-content: space-between; }
+    .pc-stamp { align-self: flex-end; width: 26%; min-width: 42px; aspect-ratio: 4 / 5; background: #fff; border: 3px dotted #e9d6b0; outline: 1px solid #c9a56a; display: grid; place-items: center; font-size: clamp(1rem, 3vw, 1.5rem); line-height: 1; padding: 2px; }
+    .pc-stamp small { font: 700 7px system-ui; color: #a4161a; letter-spacing: .1em; }
+    .pc-mark { position: absolute; top: 8%; right: 26%; width: 64px; height: 64px; border: 2px solid rgba(164, 22, 26, .45); border-radius: 50%; display: grid; place-items: center; text-align: center; font: 700 9px/1.1 system-ui; color: rgba(164, 22, 26, .55); transform: rotate(-14deg); }
+    .pc-addr { display: flex; flex-direction: column; gap: 4px; font-family: "Caveat", cursive; font-size: clamp(.95rem, .8rem + .7vw, 1.25rem); }
+    .pc-addr span { border-bottom: 1px solid rgba(91, 58, 30, .35); }
+    .pc-hint { font-size: .85rem; color: var(--secondary-text); }
+    /* Day 13 drawing night */
+    .modal-body a.btn { color: #fff; text-decoration: none; display: inline-block; }
+    .doodle { width: 150px; display: block; margin: 0 auto; }
+    .doodle path { fill: none; stroke: #ff8fa3; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 2.2s ease forwards; }
+    .doodle .d2 { stroke: var(--gold); stroke-width: 4; animation-delay: 2s; animation-duration: 1.4s; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    @media (prefers-reduced-motion: reduce) { .vinyl, .pc-petals i { animation: none; } .doodle path { animation: none; stroke-dashoffset: 0; } }
     /* ------- WEEK 1 CONTENT -------- */
     .day { max-width: 760px; margin: 0 auto; text-align: center; color: var(--text); }
     .day h3 { font-size: 1.35rem; margin: 4px 0 6px; }
@@ -854,6 +885,14 @@
       ["you need a laugh", '<div class="ph">Video coming soon (Patrick is recording it)</div>'],
       ["you're happy", "<p>Tell me everything! I love seeing you happy, and I want to celebrate with you.</p>"],
     ];
+    // Day 9: paste the shared Spotify playlist link here (e.g. "https://open.spotify.com/playlist/...")
+    const SPOTIFY_PLAYLIST = "";
+    const spotifyEmbed = () => {
+      const m = SPOTIFY_PLAYLIST.match(/playlist\/([A-Za-z0-9]+)/);
+      if (!m) return '<div class="ph">Spotify playlist goes here (Patrick is sending the link)</div>';
+      return `<iframe class="spotify" src="https://open.spotify.com/embed/playlist/${m[1]}?theme=0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Our playlist"></iframe>
+        <p><a class="btn ghost" href="https://open.spotify.com/playlist/${m[1]}" target="_blank" rel="noopener">Open in Spotify to add songs</a></p>`;
+    };
     // Day 3 questions: [question, option A, option B, Patrick's answer ("A", "B" or null)]
     const THIS_OR_THAT = [
       ["Our perfect date", "Cozy night in", "Big night out", "A"],
@@ -1223,6 +1262,75 @@
           };
         },
       },
+      9: {
+        title: "Day 9 – Our Playlist",
+        emoji: "🎶",
+        html: `<div class="day">
+          <div class="vinyl" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="58" fill="#111"/>${[50, 43, 36, 29].map((r) => `<circle cx="60" cy="60" r="${r}" fill="none" stroke="#2a2a2a" stroke-width="1.2"/>`).join("")}<path d="M24 40 A42 42 0 0 1 50 19" stroke="rgba(255,255,255,.18)" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="60" cy="60" r="20" fill="#e63946"/><path d="M60 57 C59 53.5 53 53.5 53 58 C53 62 60 66 60 66 C60 66 67 62 67 58 C67 53.5 61 53.5 60 57Z" fill="#ffd6d9"/><circle cx="60" cy="60" r="2" fill="#111"/></svg></div>
+          <h3>Our playlist</h3>
+          <p>Songs that are ours. We can both add more anytime.</p>
+          ${spotifyEmbed()}
+          ${reason(33, "I love how you remember the little things")}
+        </div>`,
+      },
+      10: {
+        title: "Day 10 – Postcard From the Future",
+        emoji: "🗾",
+        html: `<div class="day">
+          <h3>A postcard from our future</h3>
+          <div class="pc-wrap"><button class="pc" type="button" aria-label="Postcard, tap to turn it over">
+            <div class="pc-face pc-front">
+              <svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <defs>
+                  <linearGradient id="pcSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb3c1"/><stop offset=".55" stop-color="#ffd6a5"/><stop offset="1" stop-color="#fff1d6"/></linearGradient>
+                  <linearGradient id="pcMt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b6fa8"/><stop offset="1" stop-color="#b6a6d6"/></linearGradient>
+                  <linearGradient id="pcLake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3b6e0"/><stop offset="1" stop-color="#8fb8de"/></linearGradient>
+                </defs>
+                <rect width="300" height="200" fill="url(#pcSky)"/>
+                <circle cx="212" cy="70" r="30" fill="#e63946" opacity=".9"/>
+                <path d="M40 150 L128 58 Q150 44 172 58 L262 150Z" fill="url(#pcMt)"/>
+                <rect y="148" width="300" height="52" fill="url(#pcLake)"/>
+                <path d="M40 150 L128 196" stroke="rgba(255,255,255,.25)" stroke-width="1"/>
+                <g fill="#3b2a4a"><rect x="236" y="96" width="4" height="54"/><path d="M222 104 h32 l-4 -6 h-24z M225 118 h26 l-3 -5 h-20z M227 131 h22 l-3 -5 h-16z M224 145 h28 l-3 -5 h-22z"/></g>
+                <g fill="#c1121f"><rect x="58" y="112" width="5" height="40"/><rect x="88" y="112" width="5" height="40"/><path d="M48 104 Q75 98 103 104 L101 110 H50Z"/><rect x="52" y="115" width="47" height="4"/></g>
+                <path d="M300 0 Q262 22 238 18 M300 12 Q278 34 266 44 M0 0 Q30 26 64 24 M0 16 Q20 34 36 46" stroke="#5b3a2e" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                ${[[262, 16], [250, 22], [276, 30], [270, 42], [288, 8], [244, 14], [20, 16], [36, 28], [52, 22], [26, 40], [62, 26], [10, 8]].map(([x, y]) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-3.2" rx="2.4" ry="3.4" fill="#ffc2d1" transform="rotate(${a})"/>`).join("")}<circle r="1.2" fill="#ff8fa3"/></g>`).join("")}
+                <text x="150" y="182" text-anchor="middle" class="pc-greet">Greetings from Japan</text>
+              </svg>
+              <span class="pc-petals" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i style="left:${5 + i * 9.5}%;animation-delay:${(i * 0.7) % 5}s;animation-duration:${5 + (i % 3)}s"></i>`).join("")}</span>
+            </div>
+            <div class="pc-face pc-back">
+              <div class="pc-msg"><div class="ph">The postcard text goes here (we're writing it together)</div></div>
+              <div class="pc-side">
+                <div class="pc-stamp"><span>🌸</span><small>JAPAN</small></div>
+                <div class="pc-mark">THE<br>FUTURE<br>✿</div>
+                <div class="pc-addr"><span>To: Nancita</span><span>Somewhere in</span><span>our future</span></div>
+              </div>
+            </div>
+          </button></div>
+          <p class="pc-hint">Tap the postcard to turn it over</p>
+          ${reason(34, "I love that you're curious and always want to grow")}
+        </div>`,
+        init(root) {
+          const pc = root.querySelector(".pc"), hint = root.querySelector(".pc-hint");
+          pc.onclick = () => { pc.classList.toggle("flip"); hint.textContent = pc.classList.contains("flip") ? "Tap to see the front again" : "Tap the postcard to turn it over"; };
+        },
+      },
+      13: {
+        title: "Day 13 – Sunday Drawing Night",
+        emoji: "🎨",
+        html: `<div class="day">
+          <svg class="doodle" viewBox="0 0 200 120" aria-hidden="true">
+            <path pathLength="1" d="M100 104 C60 76 34 58 34 36 C34 18 50 8 64 8 C80 8 92 18 100 32 C108 18 120 8 136 8 C150 8 166 18 166 36 C166 58 140 76 100 104Z"/>
+            <path pathLength="1" class="d2" d="M60 40 q4 -6 8 0 M132 40 q4 -6 8 0 M84 62 q16 14 32 0"/>
+          </svg>
+          <h3>Sunday drawing night</h3>
+          <p>Draw, guess, laugh. Play it on our call.</p>
+          <a class="btn" href="https://garticphone.com/" target="_blank" rel="noopener">Open Gartic Phone ✏️</a>
+          <p class="wl-small" style="margin-top:12px">One of us makes a room and sends the invite link.</p>
+          ${reason(37, "I love how you make me laugh when I least expect it")}
+        </div>`,
+      },
       12: {
         title: "Day 12 – On the Same Wavelength",
         emoji: "📡",
@@ -1322,7 +1430,7 @@
       },
     });
     // Week-1 ornaments for the tree (days without one get a plain bauble)
-    const ORNAMENTS = { 1: "heart", 2: "coin", 3: "dice", 4: "puzzle", 5: "bottle", 6: "globe", 7: "flake", 8: "letter", 12: "meter" };
+    const ORNAMENTS = { 1: "heart", 2: "coin", 3: "dice", 4: "puzzle", 5: "bottle", 6: "globe", 7: "flake", 8: "letter", 9: "record", 10: "sakura", 12: "meter", 13: "palette" };
     // --- Build calendar dynamically ---
     const grid = document.getElementById("calendarGrid");
     const modalBackdrop = document.getElementById("modalBackdrop");
@@ -1458,6 +1566,9 @@
         bottle: `${ring(-2)}<rect x="-4" y="1" width="8" height="6" rx="1.5" fill="#b5835a"/><path d="M-5 7 H5 V14 Q15 18 15 28 V44 Q15 49 10 49 H-10 Q-15 49 -15 44 V28 Q-15 18 -5 14Z" fill="rgba(150,215,205,.5)" stroke="rgba(255,255,255,.8)" stroke-width="1"/><rect x="-6" y="27" width="12" height="15" rx="2" fill="#fff3d6" transform="rotate(-12 0 34)"/><rect x="-7" y="33" width="14" height="2.5" fill="#e63946" transform="rotate(-12 0 34)"/>${shine(-9, 30, 4)}`,
         globe: `${ring(4)}<circle cx="0" cy="26" r="19" fill="url(#tBlue)"/><g fill="#5cb85c"><path d="M-14 16 q6 -4 10 1 q2 5 -4 7 q-3 6 -7 2 q-3 -5 1 -10z"/><path d="M4 22 q8 -2 10 4 q1 7 -5 9 q-5 5 -7 -1 q-3 -7 2 -12z"/><path d="M-8 36 q5 -1 6 3 q-2 4 -6 2z"/></g><path d="M-12 32 Q0 6 12 20" stroke="#fff" stroke-width="1.3" stroke-dasharray="2 2" fill="none"/><path d="M12 18 C11.5 16.5 9 16.5 9 18.5 C9 20 12 21.5 12 21.5 C12 21.5 15 20 15 18.5 C15 16.5 12.5 16.5 12 18Z" fill="#e63946"/>${shine(-9, 18, 4)}`,
         letter: `${ring(6)}<line x1="0" y1="9" x2="0" y2="14" stroke="url(#tGoldL)" stroke-width="1"/><g transform="rotate(-8 0 28)"><rect x="-19" y="14" width="38" height="27" rx="3" fill="#fbf1dc" stroke="#c9a56a" stroke-width="1"/><path d="M-19 15 L0 31 L19 15" fill="#ecd8b0" stroke="#c9a56a" stroke-width="1"/><circle cx="0" cy="30" r="5" fill="url(#tRed)"/><path d="M0 30.5 C-.5 29 -2.6 29 -2.6 30.6 C-2.6 31.8 0 33.2 0 33.2 C0 33.2 2.6 31.8 2.6 30.6 C2.6 29 .5 29 0 30.5Z" fill="#ffd6d9"/></g>`,
+        record: `${ring(4)}<circle cx="0" cy="26" r="19" fill="#151515"/><circle cx="0" cy="26" r="14" fill="none" stroke="#333" stroke-width="1"/><circle cx="0" cy="26" r="10" fill="none" stroke="#333" stroke-width="1"/><circle cx="0" cy="26" r="6" fill="url(#tRed)"/><circle cx="0" cy="26" r="1.3" fill="#111"/>${shine(-9, 18, 4)}`,
+        sakura: `${ring(3)}<line x1="0" y1="6" x2="0" y2="10" stroke="url(#tGoldL)" stroke-width="1"/><g transform="translate(0 27)">${[0, 72, 144, 216, 288].map((a) => `<path d="M0 -2 C-9 -6 -9 -16 -3 -18 L0 -15 L3 -18 C9 -16 9 -6 0 -2Z" fill="#ffc2d1" stroke="#ff8fa3" stroke-width=".8" transform="rotate(${a})"/>`).join("")}<circle r="3.5" fill="#f4c95d"/></g>`,
+        palette: `${ring(4)}<path d="M0 8 C14 8 21 18 21 27 C21 34 16 36 11 34 C6 32 4 36 6 40 C8 44 4 46 0 46 C-12 46 -21 37 -21 27 C-21 16 -12 8 0 8Z" fill="#f3e2bf" stroke="#c9a56a" stroke-width="1"/>${[["#e63946", -11, 22], ["#3a86ff", -3, 16], ["#2ecc71", 8, 18], ["#f4c95d", -12, 33]].map(([c, x, y]) => `<circle cx="${x}" cy="${y}" r="3.6" fill="${c}"/>`).join("")}`,
         meter: `${ring(4)}<circle cx="0" cy="27" r="19" fill="url(#tBlue)"/><path d="M-13 32 A13 13 0 0 1 13 32" fill="none" stroke="#fff" stroke-width="5" opacity=".25"/><path d="M-13 32 A13 13 0 0 1 -4 19.6" fill="none" stroke="#ff8fa3" stroke-width="5"/><path d="M-4 19.6 A13 13 0 0 1 6 19.8" fill="none" stroke="#f4c95d" stroke-width="5"/><path d="M6 19.8 A13 13 0 0 1 13 32" fill="none" stroke="#5effc0" stroke-width="5"/><line x1="0" y1="32" x2="7" y2="21" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="0" cy="32" r="2.5" fill="#fff"/>${shine(-9, 19, 4)}`,
         flake: `${ring(3)}<g stroke="#f1f5ff" stroke-width="2.2" stroke-linecap="round" filter="url(#tGlow)">${[0, 60, 120, 180, 240, 300].map((a) => `<g transform="rotate(${a} 0 26)"><line x1="0" y1="26" x2="0" y2="7"/><line x1="0" y1="13" x2="-5" y2="9"/><line x1="0" y1="13" x2="5" y2="9"/><line x1="0" y1="19" x2="-4" y2="16"/><line x1="0" y1="19" x2="4" y2="16"/></g>`).join("")}</g>`,
       };
