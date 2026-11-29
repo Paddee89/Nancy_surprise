@@ -761,13 +761,12 @@
     ];
 
     // Day 6 stats: set value to a number when you have it (null shows "?")
-    // Day 6 stats. Flights: 4 round trips SJO<->Graz (via ZRH, FRA, MAD, AMS; great-circle km).
+    // Day 6 stats. Flights: 5 round trips SJO<->Graz (SJO-ZRH-GRZ twice) (via ZRH, FRA, MAD, AMS; great-circle km).
     // Calls: Oct 3 2025 - Dec 6 2026, 1 h/day + 10 h every other weekend (a minimum).
     const TOGETHER_SINCE = new Date(2025, 9, 3);
     const JOURNEY = [
       { l: "days since our story began", v: Math.floor((Date.now() - TOGETHER_SINCE) / 864e5), note: "October 3, 2025" },
-      { l: "kilometres flown to each other", v: 80795, note: "that's twice around the Earth 🌍" },
-      { l: "flights taken", v: 20, note: "4 trips across the ocean" },
+      { l: "kilometres flown to each other", v: 100632, note: "5 trips across the ocean, 2.5 times around the Earth 🌍" },
       { l: "hours on calls", v: 739, s: "+", note: "more than 30 full days of talking" },
       { l: "WhatsApp messages", v: 35000, s: "+", note: "and counting 💬" },
     ];
