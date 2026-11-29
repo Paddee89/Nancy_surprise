@@ -573,6 +573,8 @@
     .btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
     /* scratch card */
     .scratch { position: relative; width: min(420px, 100%); aspect-ratio: 7 / 4; margin: 12px auto; border-radius: 16px; overflow: hidden; background: linear-gradient(135deg, #fff7e0, #ffe3ec); color: #7d1420; display: flex; align-items: center; justify-content: center; padding: 20px; font-size: 1.25rem; font-weight: 700; }
+    .scratch.photo { aspect-ratio: 4 / 3; width: min(480px, 100%); background: url("day26.jpg") center / cover, linear-gradient(135deg, #fff7e0, #ffe3ec); align-items: flex-end; padding: 0; }
+    .scratch-msg { width: 100%; padding: 12px 16px; background: rgba(11, 23, 36, 0.72); color: #fff; font-size: 1.05rem; line-height: 1.35; }
     .scratch canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
     /* this or that */
     .tot-q { font-size: 1.05rem; color: var(--text); margin: 14px 0 6px; }
@@ -753,8 +755,7 @@
         html: `<div class="day">
           <h3>Scratch me</h3>
           <p>Rub the gold away with your finger or mouse.</p>
-          <div class="scratch" id="scratch"><span>Your hidden message goes here</span><canvas></canvas></div>
-          <div class="ph">the hidden message (a promise, a date, a little prize)</div>
+          <div class="scratch photo" id="scratch"><span class="scratch-msg">You scratched to reveal the real treasure: It's the relationship we built.</span><canvas></canvas></div>
           ${reason(26, "I love how supportive you are")}
         </div>`,
         init(root) {
@@ -770,7 +771,12 @@
           const scratch = (e) => { const b = cv.getBoundingClientRect(); cx.beginPath(); cx.arc(e.clientX - b.left, e.clientY - b.top, 22, 0, 7); cx.fill(); };
           cv.addEventListener("pointerdown", (e) => { down = true; cv.setPointerCapture(e.pointerId); scratch(e); });
           cv.addEventListener("pointermove", (e) => down && scratch(e));
-          cv.addEventListener("pointerup", () => (down = false));
+          cv.addEventListener("pointerup", () => {
+            down = false;
+            const d = cx.getImageData(0, 0, cv.width, cv.height).data; let clear = 0;
+            for (let i = 3; i < d.length; i += 64) if (d[i] === 0) clear++;
+            if (clear / (d.length / 64) > 0.5) { cv.style.transition = "opacity .8s"; cv.style.opacity = 0; cv.style.pointerEvents = "none"; }
+          });
         },
       },
       3: {
