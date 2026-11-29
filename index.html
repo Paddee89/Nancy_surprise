@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <title>Advent Calendar</title>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <style>
     :root {
@@ -594,15 +595,44 @@
     .jig button.sel { outline: 3px solid var(--gold); outline-offset: -3px; }
     .jig.done { gap: 0; }
     .jig.done button { border-radius: 0; color: transparent; text-shadow: none; }
-    /* bottle */
-    .bottle-wrap { position: relative; height: 300px; max-width: 480px; margin: 0 auto; }
-    .bottle-wrap svg { height: 100%; cursor: pointer; transition: transform .6s; }
-    .bottle-wrap svg:focus { outline: none; }
-    .letter p { color: #3d2b1f !important; }
-    .bottle-wrap.open svg { transform: translateX(-30%) rotate(-25deg) scale(.7); }
-    .letter { position: absolute; inset: 20px 10px auto auto; width: min(320px, 72%); background: #fff8ec; color: #3d2b1f; border-radius: 6px; padding: 18px 20px; text-align: left; font-family: Georgia, serif; line-height: 1.5; box-shadow: 0 10px 30px rgba(0,0,0,.5); transform-origin: top; transform: scaleY(0); opacity: 0; transition: .6s .3s; }
-    .bottle-wrap.open .letter { transform: scaleY(1); opacity: 1; }
-    .letter .ph { color: #8a6418; }
+    /* day 5: beach + bottle + parchment */
+    .beach { position: relative; height: clamp(300px, 50vh, 400px); max-width: 720px; margin: 12px auto; border-radius: 16px; overflow: hidden; background: #6ec3f4; }
+    .beach .scene { position: absolute; inset: 0; transition: transform 1.3s cubic-bezier(.6, 0, .3, 1), filter 1s; }
+    .beach .sky { position: absolute; inset: 0 0 55% 0; background: linear-gradient(#4aa8e8, #9fd8f5 70%, #d9f1f7); }
+    .beach .sun { position: absolute; right: 14%; top: 12%; width: 58px; height: 58px; border-radius: 50%; background: #fff4c2; box-shadow: 0 0 40px 18px rgba(255, 240, 170, .7); }
+    .beach .cloud { position: absolute; height: 18px; border-radius: 20px; background: rgba(255,255,255,.85); animation: cloud 40s linear infinite; }
+    .beach .cloud::before { content: ""; position: absolute; left: 22%; top: -12px; width: 40%; height: 26px; border-radius: 50%; background: inherit; }
+    @keyframes cloud { from { transform: translateX(-30px); } to { transform: translateX(60px); } }
+    .beach .sea { position: absolute; inset: 45% 0 0 0; background: linear-gradient(#1b7fae, #2bb3c0 60%, #6fd6cf); }
+    .beach .wave { position: absolute; left: 0; right: 0; height: 26px; background-repeat: repeat-x; background-size: 160px 26px; animation: wave 6s linear infinite; }
+    .beach .w1 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 26'%3E%3Cpath d='M0 13 Q20 0 40 13 T80 13 T120 13 T160 13 V26 H0Z' fill='%23ffffff'/%3E%3C/svg%3E"); }
+    .beach .w2 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 26'%3E%3Cpath d='M0 13 Q20 0 40 13 T80 13 T120 13 T160 13 V26 H0Z' fill='%23bdf0ee'/%3E%3C/svg%3E"); }
+    @keyframes wave { from { background-position-x: 0; } to { background-position-x: 160px; } }
+    .beach .sand { position: absolute; left: -5%; right: -5%; bottom: -6%; height: 24%; border-radius: 50% 50% 0 0 / 30% 30% 0 0; background: linear-gradient(#f6e2b3, #e6c487); }
+    .beach .foam { position: absolute; left: -5%; right: -5%; bottom: 16%; height: 14px; border-radius: 50%; background: rgba(255,255,255,.75); filter: blur(2px); animation: foam 4s ease-in-out infinite; }
+    @keyframes foam { 50% { transform: translateY(-6px) scaleX(1.03); opacity: .55; } }
+    .beach .palm { position: absolute; left: -10px; bottom: 6%; width: 150px; height: 260px; }
+    .floater { position: absolute; left: 50%; top: 72%; width: 120px; height: 120px; margin: -60px 0 0 -60px; animation: approach 9s cubic-bezier(.2, .6, .3, 1) both; cursor: pointer; border: 0; padding: 0; background: none; }
+    .floater:focus-visible { outline: 2px dashed #fff; border-radius: 50%; }
+    .floater .bob { width: 100%; height: 100%; animation: bob 2.8s ease-in-out infinite; }
+    .floater svg { width: 100%; height: 100%; transform: rotate(-68deg); filter: drop-shadow(0 8px 6px rgba(0, 40, 60, .35)); }
+    @keyframes approach { from { left: 72%; top: 47%; transform: scale(.2); } to { left: 50%; top: 72%; transform: scale(1); } }
+    @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-9px) rotate(6deg); } }
+    .beach.zoom .floater { animation-play-state: paused; }
+    .beach.read { height: auto; min-height: clamp(300px, 50vh, 400px); display: flex; align-items: center; justify-content: center; padding: 30px 12px; }
+    .beach.read .scene { filter: blur(3px) brightness(.65); }
+    .beach.read .floater { display: none; }
+    .parch { display: none; position: relative; z-index: 2; width: min(470px, 94%); padding: 38px 32px 32px; color: #3b2512; font-family: "Caveat", "Segoe Script", cursive; font-weight: 500; font-size: clamp(1.35rem, 1rem + 1.2vw, 1.7rem); line-height: 1.3; text-align: left; transform: rotate(-1.2deg); }
+    .beach.read .parch { display: block; animation: unroll 1.6s cubic-bezier(.3, .7, .3, 1) both; }
+    @keyframes unroll { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 -20px 0); } }
+    .parch .paper { position: absolute; inset: 0; z-index: -1; filter: url(#roughEdge);
+      background: radial-gradient(ellipse at 20% 15%, rgba(255,255,255,.4), transparent 40%), radial-gradient(ellipse at 85% 85%, rgba(120,70,20,.28), transparent 45%), radial-gradient(circle at 70% 30%, rgba(140,90,30,.14) 0 6%, transparent 7%), radial-gradient(circle at 25% 75%, rgba(140,90,30,.1) 0 4%, transparent 5%), linear-gradient(135deg, #f3e3b8, #e7cd92 55%, #d8b676);
+      box-shadow: inset 0 0 45px rgba(110, 60, 15, .6), inset 0 0 8px rgba(80, 40, 10, .7), 0 20px 40px rgba(0, 0, 0, .5); }
+    .parch::before, .parch::after { content: ""; position: absolute; left: -10px; right: -10px; height: 18px; border-radius: 9px; background: linear-gradient(#a98247, #f3e2b8 45%, #b8925a); box-shadow: 0 3px 6px rgba(0,0,0,.35); }
+    .parch::before { top: -8px; } .parch::after { bottom: -8px; }
+    .parch p { margin: 0 0 .5em; color: #3b2512 !important; max-width: none; }
+    .parch .sig { text-align: right; font-weight: 700; font-size: 1.15em; margin: .4em 0 0; }
+    @media (prefers-reduced-motion: reduce) { .floater { animation: none; } .floater .bob, .beach .wave, .beach .cloud, .beach .foam { animation: none; } }
     /* journey */
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px auto; max-width: 720px; }
     .stat { background: rgba(255,255,255,.05); border: 1px solid rgba(244,201,93,.3); border-radius: 14px; padding: 14px 10px; }
@@ -850,24 +880,46 @@
         title: "Day 5 – Message in a Bottle",
         emoji: "🍾",
         html: `<div class="day">
-          <h3>Something washed up for you</h3>
-          <p>Tap the bottle to pull the cork.</p>
-          <div class="bottle-wrap" id="bottle">
-            <svg viewBox="-40 -10 80 120" role="button" tabindex="0" aria-label="Open the bottle">
-              <rect x="-7" y="-6" width="14" height="12" rx="3" fill="#b5835a"/>
-              <path d="M-8 6 H8 V24 Q26 32 26 52 V98 Q26 106 18 106 H-18 Q-26 106 -26 98 V52 Q-26 32 -8 24Z" fill="rgba(150,215,205,.35)" stroke="rgba(255,255,255,.7)" stroke-width="1.5"/>
-              <rect x="-12" y="58" width="24" height="30" rx="4" fill="#fff3d6" transform="rotate(-12 0 73)"/>
-              <rect x="-13" y="70" width="26" height="4" fill="#e63946" transform="rotate(-12 0 73)"/>
-              <path d="M-18 40 Q-20 70 -18 96" stroke="#fff" stroke-width="3" opacity=".4" fill="none"/>
-            </svg>
-            <div class="letter"><p><b>My Sweet Nancita,</b></p><p>I was not sure if I had the capacity to do another advent calendar this year. But remembering how much you appreciated last year convinced me to do it again. I love seeing you happy. You are the love of my life!</p><p style="margin:.6em 0 0">Yours, Patricio</p></div>
+          <h3>Something is drifting your way</h3>
+          <p>Watch the waves… and tap the bottle to open it.</p>
+          <div class="beach" id="beach">
+            <svg width="0" height="0" style="position:absolute"><filter id="roughEdge"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter></svg>
+            <div class="scene">
+              <div class="sky"></div><div class="sun"></div>
+              <div class="cloud" style="left:12%;top:14%;width:70px"></div><div class="cloud" style="left:48%;top:24%;width:50px;animation-duration:55s"></div>
+              <div class="sea"></div>
+              <div class="wave w1" style="top:47%;opacity:.5;animation-duration:9s"></div>
+              <div class="wave w2" style="top:56%;opacity:.6;animation-duration:7s;animation-direction:reverse"></div>
+              <div class="wave w1" style="top:66%;opacity:.7;animation-duration:5s"></div>
+              <div class="foam"></div><div class="sand"></div>
+              <svg class="palm" viewBox="0 0 150 260" aria-hidden="true"><path d="M40 260 C48 200 58 140 82 92" stroke="#7a5230" stroke-width="10" fill="none" stroke-linecap="round"/><g fill="#2f7d4a"><path d="M82 92 C60 60 25 62 5 80 C30 70 55 76 82 92Z"/><path d="M82 92 C70 55 85 25 120 15 C100 35 92 60 82 92Z"/><path d="M82 92 C105 70 135 75 150 95 C125 85 105 86 82 92Z"/><path d="M82 92 C55 85 30 105 25 130 C42 110 60 100 82 92Z"/><path d="M82 92 C110 95 125 120 122 145 C112 122 100 108 82 92Z"/></g></svg>
+              <button class="floater" id="floater" type="button" aria-label="Open the bottle"><div class="bob">
+                <svg viewBox="-40 -10 80 120" aria-hidden="true">
+                  <rect x="-7" y="-6" width="14" height="12" rx="3" fill="#b5835a"/>
+                  <path d="M-8 6 H8 V24 Q26 32 26 52 V98 Q26 106 18 106 H-18 Q-26 106 -26 98 V52 Q-26 32 -8 24Z" fill="rgba(150,215,205,.45)" stroke="rgba(255,255,255,.8)" stroke-width="1.5"/>
+                  <rect x="-12" y="52" width="24" height="38" rx="5" fill="#ecd8a8" transform="rotate(-8 0 71)"/>
+                  <rect x="-13" y="68" width="26" height="4" fill="#c1121f" transform="rotate(-8 0 71)"/>
+                  <path d="M-18 40 Q-20 70 -18 96" stroke="#fff" stroke-width="3" opacity=".45" fill="none"/>
+                </svg></div></button>
+            </div>
+            <div class="parch"><div class="paper"></div>
+              <p>My Sweet Nancita,</p>
+              <p>I was not sure if I had the capacity to do another advent calendar this year. But remembering how much you appreciated last year convinced me to do it again. I love seeing you happy. You are the love of my life!</p>
+              <p class="sig">Yours, Patricio</p>
+            </div>
           </div>
           ${reason(29, "I love that you are honest with me, even when it's hard")}
         </div>`,
         init(root) {
-          const w = root.querySelector("#bottle"), s = w.querySelector("svg");
-          const open = () => w.classList.add("open");
-          s.onclick = open; s.onkeydown = (e) => (e.key === "Enter" || e.key === " ") && open();
+          const beach = root.querySelector("#beach"), fl = root.querySelector("#floater"), scene = beach.querySelector(".scene");
+          fl.onclick = () => {
+            if (beach.classList.contains("zoom")) return;
+            const b = beach.getBoundingClientRect(), r = fl.getBoundingClientRect();
+            scene.style.transformOrigin = `${r.left + r.width / 2 - b.left}px ${r.top + r.height / 2 - b.top}px`;
+            beach.classList.add("zoom");
+            scene.style.transform = "scale(3.2)";
+            setTimeout(() => beach.classList.add("read"), 1250);
+          };
         },
       },
       6: {
