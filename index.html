@@ -775,7 +775,7 @@
             down = false;
             const d = cx.getImageData(0, 0, cv.width, cv.height).data; let clear = 0;
             for (let i = 3; i < d.length; i += 64) if (d[i] === 0) clear++;
-            if (clear / (d.length / 64) > 0.5) { cv.style.transition = "opacity .8s"; cv.style.opacity = 0; cv.style.pointerEvents = "none"; }
+            if (clear / (d.length / 64) > 0.4) { cv.style.transition = "opacity .8s"; cv.style.opacity = 0; cv.style.pointerEvents = "none"; }
           });
         },
       },
