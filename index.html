@@ -595,7 +595,7 @@
     .jig button.sel { outline: 3px solid var(--gold); outline-offset: -3px; }
     .jig.done { gap: 0; }
     .jig.done button { border-radius: 0; color: transparent; text-shadow: none; }
-    /* day 8: wavelength */
+    /* day 12: wavelength */
     .wl { max-width: 620px; margin: 14px auto; }
     .wl-small { font-size: .85rem; color: var(--secondary-text); }
     .wl-head { display: flex; justify-content: space-between; font-size: .9rem; color: var(--secondary-text); margin-bottom: 10px; }
@@ -640,6 +640,15 @@
     @keyframes approach { from { left: 72%; top: 47%; transform: scale(.2); } to { left: 50%; top: 72%; transform: scale(1); } }
     @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-9px) rotate(6deg); } }
     .beach.zoom .floater { animation-play-state: paused; }
+    .tap-again { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 3; opacity: 0; pointer-events: none; transition: opacity .5s .9s; border: 0; border-radius: 999px; padding: 8px 16px; min-height: 40px; background: rgba(11,23,36,.7); color: #fff; font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .beach.zoom:not(.open) .tap-again { opacity: 1; pointer-events: auto; animation: nudge 1.6s ease-in-out 1.4s infinite; }
+    @keyframes nudge { 50% { transform: translateX(-50%) translateY(-4px); } }
+    .floater .cork, .floater .note { transform-box: fill-box; transform-origin: center; }
+    .beach.open .floater .bob { animation-play-state: paused; }
+    .beach.open .cork { animation: corkPop .7s cubic-bezier(.2,.7,.4,1) forwards; }
+    @keyframes corkPop { 30% { transform: translateY(-6px) rotate(-10deg); } to { transform: translate(14px, -60px) rotate(220deg); opacity: 0; } }
+    .beach.open .note { animation: noteOut 1.4s cubic-bezier(.5,0,.3,1) .6s forwards; }
+    @keyframes noteOut { 60% { transform: translateY(-78px); } to { transform: translateY(-96px) scale(1.25); opacity: 0; } }
     .beach.read { height: auto; min-height: clamp(300px, 50vh, 400px); display: flex; align-items: center; justify-content: center; padding: 30px 12px; }
     .beach.read .scene { filter: blur(3px) brightness(.65); }
     .beach.read .floater { display: none; }
@@ -828,7 +837,7 @@
       reunionStat,
     ];
 
-    // Day 8 Wavelength prompts: [prompt, left end, right end]. Final 6, picked by Patrick.
+    // Day 12 Wavelength prompts: [prompt, left end, right end]. Final 6, picked by Patrick.
     // 6 rounds, one prompt each. Nancy gives the clue in rounds 1, 3, 5 and Patrick in 2, 4, 6.
     const WAVELENGTH = [
       ["The laziest people in the world", "Laziest", "Least lazy"],
@@ -964,13 +973,13 @@
               <svg class="palm" viewBox="0 0 150 260" aria-hidden="true"><path d="M40 260 C48 200 58 140 82 92" stroke="#7a5230" stroke-width="10" fill="none" stroke-linecap="round"/><g fill="#2f7d4a"><path d="M82 92 C60 60 25 62 5 80 C30 70 55 76 82 92Z"/><path d="M82 92 C70 55 85 25 120 15 C100 35 92 60 82 92Z"/><path d="M82 92 C105 70 135 75 150 95 C125 85 105 86 82 92Z"/><path d="M82 92 C55 85 30 105 25 130 C42 110 60 100 82 92Z"/><path d="M82 92 C110 95 125 120 122 145 C112 122 100 108 82 92Z"/></g></svg>
               <button class="floater" id="floater" type="button" aria-label="Open the bottle"><div class="bob">
                 <svg viewBox="-40 -10 80 120" aria-hidden="true">
-                  <rect x="-7" y="-6" width="14" height="12" rx="3" fill="#b5835a"/>
+                  <rect class="cork" x="-7" y="-6" width="14" height="12" rx="3" fill="#b5835a"/>
                   <path d="M-8 6 H8 V24 Q26 32 26 52 V98 Q26 106 18 106 H-18 Q-26 106 -26 98 V52 Q-26 32 -8 24Z" fill="rgba(150,215,205,.45)" stroke="rgba(255,255,255,.8)" stroke-width="1.5"/>
-                  <rect x="-12" y="52" width="24" height="38" rx="5" fill="#ecd8a8" transform="rotate(-8 0 71)"/>
-                  <rect x="-13" y="68" width="26" height="4" fill="#c1121f" transform="rotate(-8 0 71)"/>
+                  <g class="note"><g transform="rotate(-8 0 71)"><rect x="-8" y="52" width="16" height="38" rx="5" fill="#ecd8a8"/><rect x="-9" y="68" width="18" height="4" fill="#c1121f"/></g></g>
                   <path d="M-18 40 Q-20 70 -18 96" stroke="#fff" stroke-width="3" opacity=".45" fill="none"/>
                 </svg></div></button>
             </div>
+            <button class="tap-again" id="tapAgain" type="button">Tap the bottle to open it ✨</button>
             <div class="parch"><div class="paper"></div>
               <p>My Sweet Nancita,</p>
               <p>I was not sure if I had the capacity to do another advent calendar this year. But remembering how much you appreciated last year convinced me to do it again. I love seeing you happy. You are the love of my life!</p>
@@ -982,12 +991,17 @@
         init(root) {
           const beach = root.querySelector("#beach"), fl = root.querySelector("#floater"), scene = beach.querySelector(".scene");
           fl.onclick = () => {
-            if (beach.classList.contains("zoom")) return;
+            if (beach.classList.contains("zoom")) { fl.onclick2(); return; }
             const b = beach.getBoundingClientRect(), r = fl.getBoundingClientRect();
             scene.style.transformOrigin = `${r.left + r.width / 2 - b.left}px ${r.top + r.height / 2 - b.top}px`;
             beach.classList.add("zoom");
             scene.style.transform = "scale(3.2)";
-            setTimeout(() => beach.classList.add("read"), 1250);
+          };
+          root.querySelector("#tapAgain").onclick = () => fl.onclick2();
+          fl.onclick2 = () => {
+            if (!beach.classList.contains("zoom") || beach.classList.contains("open")) return;
+            beach.classList.add("open");
+            setTimeout(() => beach.classList.add("read"), 2300);
           };
         },
       },
@@ -1121,8 +1135,8 @@
           spawn();
         },
       },
-      8: {
-        title: "Day 8 – On the Same Wavelength",
+      12: {
+        title: "Day 12 – On the Same Wavelength",
         emoji: "📡",
         html: `<div class="day">
           <h3>On the same wavelength</h3>
@@ -1156,7 +1170,7 @@
               <button class="btn ghost" id="wlAgain" type="button">Play again</button>
             </div>
           </div>
-          ${reason(32, "I love how you listen to understand, not just to answer")}
+          ${reason(36, "I love how you listen to understand, not just to answer")}
         </div>`,
         init(root) {
           const wl = root.querySelector("#wl"), steps = wl.querySelectorAll(".wl-step");
@@ -1220,7 +1234,7 @@
       },
     });
     // Week-1 ornaments for the tree (days without one get a plain bauble)
-    const ORNAMENTS = { 1: "heart", 2: "coin", 3: "dice", 4: "puzzle", 5: "bottle", 6: "globe", 7: "flake", 8: "meter" };
+    const ORNAMENTS = { 1: "heart", 2: "coin", 3: "dice", 4: "puzzle", 5: "bottle", 6: "globe", 7: "flake", 12: "meter" };
     // --- Build calendar dynamically ---
     const grid = document.getElementById("calendarGrid");
     const modalBackdrop = document.getElementById("modalBackdrop");
