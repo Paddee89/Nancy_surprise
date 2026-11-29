@@ -634,10 +634,12 @@
     .parch .sig { text-align: right; font-weight: 700; font-size: 1.15em; margin: .4em 0 0; }
     @media (prefers-reduced-motion: reduce) { .floater { animation: none; } .floater .bob, .beach .wave, .beach .cloud, .beach .foam { animation: none; } }
     /* journey */
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px auto; max-width: 720px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 16px auto; max-width: 880px; }
     .stat { background: rgba(255,255,255,.05); border: 1px solid rgba(244,201,93,.3); border-radius: 14px; padding: 14px 10px; }
     .stat .v { display: block; font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 900; color: var(--gold); font-variant-numeric: tabular-nums; white-space: nowrap; }
     .stat .l { display: block; font-size: 0.85rem; color: var(--secondary-text); }
+    .stat .n { display: block; font-size: 0.78rem; color: var(--gold); opacity: .85; margin-top: 4px; }
+    .coupon .cp-what { color: var(--text) !important; font-size: 1.05rem; }
     .places { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 10px auto; max-width: 640px; }
     .places span { padding: 5px 12px; border-radius: 999px; background: rgba(230,57,70,.15); border: 1px solid rgba(230,57,70,.4); color: var(--text); font-size: .9rem; }
     .coupon { display: none; margin: 18px auto 0; max-width: 460px; border: 2px dashed var(--gold); border-radius: 14px; padding: 18px; background: linear-gradient(135deg, rgba(230,57,70,.18), rgba(244,201,93,.12)); }
@@ -759,17 +761,16 @@
     ];
 
     // Day 6 stats: set value to a number when you have it (null shows "?")
+    // Day 6 stats. Flights: 4 round trips SJO<->Graz (via ZRH, FRA, MAD, AMS; great-circle km).
+    // Calls: Oct 3 2025 - Dec 6 2026, 1 h/day + 10 h every other weekend (a minimum).
+    const TOGETHER_SINCE = new Date(2025, 9, 3);
     const JOURNEY = [
-      { l: "kilometres travelled to each other", v: null },
-      { l: "messages sent", v: null },
-      { l: "hours on calls", v: null },
-      { l: "flights taken", v: null },
-      { l: "places visited together", v: null },
-      { l: "days spent together", v: null },
-      { l: "days apart, and we made it", v: null },
-      { l: "photos of us", v: null },
+      { l: "days since our story began", v: Math.floor((Date.now() - TOGETHER_SINCE) / 864e5), note: "October 3, 2025" },
+      { l: "kilometres flown to each other", v: 80795, note: "that's twice around the Earth 🌍" },
+      { l: "flights taken", v: 20, note: "4 trips across the ocean" },
+      { l: "hours on calls", v: 739, s: "+", note: "more than 30 full days of talking" },
+      { l: "WhatsApp messages", v: 35000, s: "+", note: "and counting 💬" },
     ];
-    const PLACES = []; // e.g. ["Graz", "San José", ...]
 
     Object.assign(doorContent, {
       1: {
@@ -928,19 +929,17 @@
         html: `<div class="day">
           <h3>Our journey so far</h3>
           <p>Long distance in numbers. Every one of these was worth it.</p>
-          <div class="stats" id="stats">${JOURNEY.map((s) => `<div class="stat"><span class="v" data-v="${s.v ?? ""}">${s.v == null ? "?" : "0"}</span><span class="l">${s.l}</span></div>`).join("")}</div>
-          <div class="places">${PLACES.length ? PLACES.map((p) => `<span>📍 ${p}</span>`).join("") : '<div class="ph">the list of places we visited together</div>'}</div>
-          <div class="ph">the numbers above (kilometres, messages, call hours, and the rest)</div>
+          <div class="stats" id="stats">${JOURNEY.map((s) => `<div class="stat"><span class="v" data-v="${s.v}" data-s="${s.s || ""}">0</span><span class="l">${s.l}</span><span class="n">${s.note}</span></div>`).join("")}</div>
           <p>And because numbers aren't everything…</p>
           <button class="btn" id="couponBtn">Open your bonus surprise</button>
-          <div class="coupon" id="coupon"><div class="t">🎟️ Coupon</div><div class="ph">what the coupon is for, e.g. our next trip</div><p>Valid: whenever you want it.</p></div>
+          <div class="coupon" id="coupon"><div class="t">🎟️ Coupon</div><p class="cp-what">Good for one candlelit hot stone massage at home: warm stones, scented oils, soft music, and no rushing.</p><p>Valid: the next time we are together.</p></div>
           ${reason(30, "I love how you make the distance feel smaller")}
         </div>`,
         init(root) {
           root.querySelectorAll(".stat .v").forEach((el) => {
             const target = +el.dataset.v; if (!el.dataset.v) return;
             const t0 = performance.now(), dur = 1600;
-            const step = (t) => { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(target * (1 - (1 - k) ** 3)).toLocaleString(); if (k < 1) requestAnimationFrame(step); };
+            const step = (t) => { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(target * (1 - (1 - k) ** 3)).toLocaleString("en-US") + (k === 1 ? el.dataset.s : ""); if (k < 1) requestAnimationFrame(step); };
             requestAnimationFrame(step);
           });
           root.querySelector("#couponBtn").onclick = (e) => { root.querySelector("#coupon").classList.add("on"); e.target.remove(); };
