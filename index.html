@@ -764,11 +764,18 @@
     // Day 6 stats. Flights: 5 round trips SJO<->Graz (SJO-ZRH-GRZ twice) (via ZRH, FRA, MAD, AMS; great-circle km).
     // Calls: Oct 3 2025 - Dec 6 2026, 1 h/day + 10 h every other weekend (a minimum).
     const TOGETHER_SINCE = new Date(2025, 9, 3);
+    const REUNION = new Date(2026, 11, 19);
+    const daysToReunion = Math.round((REUNION - new Date(new Date().setHours(0, 0, 0, 0))) / 864e5);
+    const reunionStat = daysToReunion > 1 ? { l: "days until we see each other again", v: daysToReunion, note: "December 19 ✈️" }
+      : daysToReunion === 1 ? { l: "day until we see each other again", v: 1, note: "Tomorrow! ✈️" }
+      : daysToReunion === 0 ? { l: "we see each other again", v: "Today!", note: "December 19 ✈️💖" }
+      : { l: "together again", v: "💖", note: "since December 19" };
     const JOURNEY = [
       { l: "days since our story began", v: Math.floor((Date.now() - TOGETHER_SINCE) / 864e5), note: "October 3, 2025" },
       { l: "kilometres flown to each other", v: 100632, note: "5 trips across the ocean, 2.5 times around the Earth 🌍" },
       { l: "hours on calls", v: 739, s: "+", note: "more than 30 full days of talking" },
       { l: "WhatsApp messages", v: 35000, s: "+", note: "and counting 💬" },
+      reunionStat,
     ];
 
     Object.assign(doorContent, {
@@ -936,7 +943,7 @@
         </div>`,
         init(root) {
           root.querySelectorAll(".stat .v").forEach((el) => {
-            const target = +el.dataset.v; if (!el.dataset.v) return;
+            const target = +el.dataset.v; if (isNaN(target)) { el.textContent = el.dataset.v; return; }
             const t0 = performance.now(), dur = 1600;
             const step = (t) => { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(target * (1 - (1 - k) ** 3)).toLocaleString("en-US") + (k === 1 ? el.dataset.s : ""); if (k < 1) requestAnimationFrame(step); };
             requestAnimationFrame(step);
