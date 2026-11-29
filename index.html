@@ -595,6 +595,28 @@
     .jig button.sel { outline: 3px solid var(--gold); outline-offset: -3px; }
     .jig.done { gap: 0; }
     .jig.done button { border-radius: 0; color: transparent; text-shadow: none; }
+    /* day 8: wavelength */
+    .wl { max-width: 620px; margin: 14px auto; }
+    .wl-choose { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .wl-small { font-size: .85rem; color: var(--secondary-text); }
+    label.wl-small { display: block; margin-top: 8px; }
+    .wl-prompt { font-size: 1.35rem; font-weight: 800; color: var(--gold); margin: 6px 0 14px; }
+    .wl-meter { position: relative; height: 46px; border-radius: 999px; margin: 18px 6px 6px; background: linear-gradient(90deg, #e63946, #f4a261 30%, #f4c95d 50%, #8ac926 70%, #2a9d8f); box-shadow: inset 0 2px 8px rgba(0,0,0,.4); }
+    .wl-zones { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; opacity: 0; transition: opacity .5s; }
+    .wl-zones.on { opacity: 1; }
+    .wl-zones::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--t) - 20%); width: 40%; background: linear-gradient(90deg, rgba(255,255,255,.15) 0 15%, rgba(255,255,255,.3) 15% 30%, rgba(255,255,255,.5) 30% 42.5%, rgba(255,255,255,.8) 42.5% 57.5%, rgba(255,255,255,.5) 57.5% 70%, rgba(255,255,255,.3) 70% 85%, rgba(255,255,255,.15) 85%); }
+    .wl-target { position: absolute; top: -14px; bottom: -14px; width: 4px; margin-left: -2px; background: #fff; border-radius: 2px; opacity: 0; box-shadow: 0 0 10px #fff; transition: opacity .5s; }
+    .wl-target::before { content: "▼"; position: absolute; top: -18px; left: 50%; transform: translateX(-50%); color: #fff; font-size: 14px; }
+    .wl-target.on { opacity: 1; }
+    .wl-needle { position: absolute; top: -8px; bottom: -8px; left: 50%; width: 6px; margin-left: -3px; background: #0b1724; border: 2px solid #fff; border-radius: 3px; pointer-events: none; }
+    .wl-range { width: 100%; margin: 10px 0 0; accent-color: var(--gold); min-height: 36px; }
+    .wl-ends { display: flex; justify-content: space-between; gap: 10px; font-size: .9rem; color: var(--text); margin: 4px 6px 10px; }
+    .wl-code { font: 800 2rem ui-monospace, monospace; letter-spacing: .12em; color: #fff; background: rgba(255,255,255,.08); border: 1px dashed var(--gold); border-radius: 12px; padding: 8px 18px; display: inline-block; user-select: all; }
+    .wl-row { display: flex; gap: 8px; justify-content: center; margin: 6px 0; }
+    .wl-input { font-size: 16px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.25); color: var(--text); min-height: 44px; width: min(240px, 100%); text-transform: none; }
+    #wlCode { text-transform: uppercase; width: 140px; }
+    .wl-err { color: #ff8fa3; min-height: 1.2em; margin: 0; }
+    .wl-result { font-size: 1.2rem; color: var(--text); min-height: 1.5em; margin: 8px 0; }
     /* day 5: beach + bottle + parchment */
     .beach { position: relative; height: clamp(300px, 50vh, 400px); max-width: 720px; margin: 12px auto; border-radius: 16px; overflow: hidden; background: #6ec3f4; }
     .beach .scene { position: absolute; inset: 0; transition: transform 1.3s cubic-bezier(.6, 0, .3, 1), filter 1s; }
@@ -806,6 +828,30 @@
       { l: "WhatsApp messages", v: 35000, s: "+", note: "and counting 💬" },
       reunionStat,
     ];
+
+    // Day 8 Wavelength prompts: [prompt, left end, right end]. EXAMPLES until Patrick sends his own.
+    // Append new prompts at the end only: codes already sent point at a prompt's position in this list.
+    const WAVELENGTH = [
+      ["The laziest people in the world", "Laziest", "Least lazy"],
+      ["Romantic movies", "Not romantic at all", "Most romantic ever"],
+      ["Things that make Zeus happy", "A little happy", "Over the moon"],
+      ["Places for a date", "Boring", "Unforgettable"],
+      ["Animals", "Cutest", "Scariest"],
+      ["Famous couples", "Worst couple", "Best couple"],
+      ["Songs", "Saddest", "Happiest"],
+      ["Ways to spend a Sunday", "Most relaxing", "Most exhausting"],
+    ];
+    // Round codes: prompt index + target position, scrambled into 3 characters so the target is not obvious.
+    const WL_MOD = 46656, WL_MUL = 7919, WL_INV = 17999, WL_ADD = 1234;
+    const wlEncode = (pi, t) => "W-" + (((pi * 101 + t) * WL_MUL + WL_ADD) % WL_MOD).toString(36).toUpperCase().padStart(3, "0");
+    const wlDecode = (code) => {
+      const c = code.trim().toUpperCase().replace(/^W-?/, "");
+      if (!/^[0-9A-Z]{3}$/.test(c)) return null;
+      const n = Number(((BigInt(parseInt(c, 36)) - BigInt(WL_ADD) + BigInt(WL_MOD) * 10n) * BigInt(WL_INV)) % BigInt(WL_MOD));
+      const pi = Math.floor(n / 101), t = n % 101;
+      return pi < WAVELENGTH.length ? { pi, t } : null;
+    };
+    const wlPoints = (d) => (d <= 3 ? 4 : d <= 8 ? 3 : d <= 14 ? 2 : d <= 20 ? 1 : 0);
 
     Object.assign(doorContent, {
       1: {
@@ -1088,9 +1134,100 @@
           spawn();
         },
       },
+      8: {
+        title: "Day 8 – On the Same Wavelength",
+        emoji: "📡",
+        html: `<div class="day">
+          <h3>On the same wavelength</h3>
+          <p>One of us gets a secret spot on the meter and gives a one-word clue. The other moves the needle to where they think it is. The closer, the more points.</p>
+          <div class="wl" id="wl">
+            <div class="wl-step" data-step="start">
+              <div class="wl-choose">
+                <button class="btn" data-go="give" type="button">I give the clue</button>
+                <button class="btn ghost" data-go="guess" type="button">I have a code, I guess</button>
+              </div>
+              <p class="wl-small">Play on a call: the clue-giver sends the round code and the clue word over WhatsApp.</p>
+            </div>
+            <div class="wl-step" data-step="give" hidden>
+              <div class="wl-prompt"></div>
+              <div class="wl-meter"><div class="wl-zones"></div><div class="wl-target"></div></div>
+              <div class="wl-ends"><span></span><span></span></div>
+              <p>Think of one word that fits the spot of the arrow. Then send your partner:</p>
+              <div class="wl-code"></div>
+              <p class="wl-small">…plus your clue word.</p>
+              <button class="btn ghost" data-go="give" type="button">New round</button>
+              <button class="btn ghost" data-go="start" type="button">Back</button>
+            </div>
+            <div class="wl-step" data-step="guess" hidden>
+              <label class="wl-small" for="wlCode">Round code</label>
+              <div class="wl-row"><input id="wlCode" class="wl-input" placeholder="W-XXX" autocomplete="off" maxlength="5"><button class="btn" id="wlLoad" type="button">Start</button></div>
+              <p class="wl-err" id="wlErr"></p>
+              <div class="wl-play" hidden>
+                <div class="wl-prompt"></div>
+                <label class="wl-small" for="wlWord">Your partner's clue (optional, just for show)</label>
+                <input id="wlWord" class="wl-input" placeholder="the clue word" autocomplete="off" maxlength="40">
+                <div class="wl-meter"><div class="wl-zones"></div><div class="wl-target"></div><div class="wl-needle"></div></div>
+                <input type="range" class="wl-range" min="0" max="100" value="50" aria-label="Your guess">
+                <div class="wl-ends"><span></span><span></span></div>
+                <button class="btn" id="wlReveal" type="button">Lock in my guess</button>
+                <div class="wl-result" aria-live="polite"></div>
+                <button class="btn ghost" data-go="guess" type="button">Next code</button>
+              </div>
+            </div>
+          </div>
+          ${reason(32, "I love how you listen to understand, not just to answer")}
+        </div>`,
+        init(root) {
+          const wl = root.querySelector("#wl");
+          const steps = wl.querySelectorAll(".wl-step");
+          let total = 0;
+          const setMeter = (scope, pi, t, showZones) => {
+            const [q, a, b] = WAVELENGTH[pi];
+            scope.querySelector(".wl-prompt").textContent = q;
+            const ends = scope.querySelectorAll(".wl-ends span"); ends[0].textContent = "← " + a; ends[1].textContent = b + " →";
+            const zones = scope.querySelector(".wl-zones");
+            zones.style.setProperty("--t", t + "%");
+            zones.classList.toggle("on", showZones);
+            scope.querySelector(".wl-target").style.left = t + "%";
+            scope.querySelector(".wl-target").classList.toggle("on", showZones);
+          };
+          const go = (name) => {
+            steps.forEach((st) => (st.hidden = st.dataset.step !== name));
+            if (name === "give") {
+              const pi = Math.floor(Math.random() * WAVELENGTH.length), t = 5 + Math.floor(Math.random() * 91);
+              const sc = wl.querySelector('[data-step="give"]');
+              setMeter(sc, pi, t, true);
+              sc.querySelector(".wl-code").textContent = wlEncode(pi, t);
+            }
+            if (name === "guess") {
+              const sc = wl.querySelector('[data-step="guess"]');
+              sc.querySelector(".wl-play").hidden = true; sc.querySelector("#wlCode").value = ""; sc.querySelector("#wlErr").textContent = "";
+            }
+          };
+          wl.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => go(b.dataset.go)));
+          const gs = wl.querySelector('[data-step="guess"]'), play = gs.querySelector(".wl-play");
+          const range = play.querySelector(".wl-range"), needle = play.querySelector(".wl-needle"), res = play.querySelector(".wl-result"), reveal = play.querySelector("#wlReveal");
+          let cur = null;
+          range.oninput = () => (needle.style.left = range.value + "%");
+          gs.querySelector("#wlLoad").onclick = () => {
+            cur = wlDecode(gs.querySelector("#wlCode").value);
+            if (!cur) { gs.querySelector("#wlErr").textContent = "That code doesn't look right. It looks like W-7QK."; return; }
+            gs.querySelector("#wlErr").textContent = "";
+            setMeter(play, cur.pi, cur.t, false);
+            range.value = 50; range.disabled = false; needle.style.left = "50%"; res.textContent = ""; reveal.hidden = false;
+            play.hidden = false;
+          };
+          reveal.onclick = () => {
+            const d = Math.abs(+range.value - cur.t), pts = wlPoints(d);
+            total += pts; range.disabled = true; reveal.hidden = true;
+            setMeter(play, cur.pi, cur.t, true);
+            res.innerHTML = `<b>${pts} point${pts === 1 ? "" : "s"}</b> ${["Not quite this time 🙈", "Close-ish!", "Nice! 😊", "So close! 🔥", "Bullseye! Same wavelength 💖"][pts]}<br><span class="wl-small">Total this game: ${total}</span>`;
+          };
+        },
+      },
     });
     // Week-1 ornaments for the tree (days without one get a plain bauble)
-    const ORNAMENTS = { 1: "heart", 2: "coin", 3: "dice", 4: "puzzle", 5: "bottle", 6: "globe", 7: "flake" };
+    const ORNAMENTS = { 1: "heart", 2: "coin", 3: "dice", 4: "puzzle", 5: "bottle", 6: "globe", 7: "flake", 8: "meter" };
     // --- Build calendar dynamically ---
     const grid = document.getElementById("calendarGrid");
     const modalBackdrop = document.getElementById("modalBackdrop");
@@ -1224,6 +1361,7 @@
         puzzle: `${ring(1)}<line x1="0" y1="4" x2="0" y2="8" stroke="url(#tGoldL)" stroke-width="1"/><path d="M-16 14 H-5 A5 5 0 1 1 5 14 H16 V22 A5 5 0 1 1 16 32 V44 H-16 V32 A5 5 0 1 0 -16 22Z" fill="url(#tGreen)" stroke="#9be3b5" stroke-width="1"/>${shine(-9, 22, 4)}`,
         bottle: `${ring(-2)}<rect x="-4" y="1" width="8" height="6" rx="1.5" fill="#b5835a"/><path d="M-5 7 H5 V14 Q15 18 15 28 V44 Q15 49 10 49 H-10 Q-15 49 -15 44 V28 Q-15 18 -5 14Z" fill="rgba(150,215,205,.5)" stroke="rgba(255,255,255,.8)" stroke-width="1"/><rect x="-6" y="27" width="12" height="15" rx="2" fill="#fff3d6" transform="rotate(-12 0 34)"/><rect x="-7" y="33" width="14" height="2.5" fill="#e63946" transform="rotate(-12 0 34)"/>${shine(-9, 30, 4)}`,
         globe: `${ring(4)}<circle cx="0" cy="26" r="19" fill="url(#tBlue)"/><g fill="#5cb85c"><path d="M-14 16 q6 -4 10 1 q2 5 -4 7 q-3 6 -7 2 q-3 -5 1 -10z"/><path d="M4 22 q8 -2 10 4 q1 7 -5 9 q-5 5 -7 -1 q-3 -7 2 -12z"/><path d="M-8 36 q5 -1 6 3 q-2 4 -6 2z"/></g><path d="M-12 32 Q0 6 12 20" stroke="#fff" stroke-width="1.3" stroke-dasharray="2 2" fill="none"/><path d="M12 18 C11.5 16.5 9 16.5 9 18.5 C9 20 12 21.5 12 21.5 C12 21.5 15 20 15 18.5 C15 16.5 12.5 16.5 12 18Z" fill="#e63946"/>${shine(-9, 18, 4)}`,
+        meter: `${ring(4)}<circle cx="0" cy="27" r="19" fill="url(#tBlue)"/><path d="M-13 32 A13 13 0 0 1 13 32" fill="none" stroke="#fff" stroke-width="5" opacity=".25"/><path d="M-13 32 A13 13 0 0 1 -4 19.6" fill="none" stroke="#ff8fa3" stroke-width="5"/><path d="M-4 19.6 A13 13 0 0 1 6 19.8" fill="none" stroke="#f4c95d" stroke-width="5"/><path d="M6 19.8 A13 13 0 0 1 13 32" fill="none" stroke="#5effc0" stroke-width="5"/><line x1="0" y1="32" x2="7" y2="21" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="0" cy="32" r="2.5" fill="#fff"/>${shine(-9, 19, 4)}`,
         flake: `${ring(3)}<g stroke="#f1f5ff" stroke-width="2.2" stroke-linecap="round" filter="url(#tGlow)">${[0, 60, 120, 180, 240, 300].map((a) => `<g transform="rotate(${a} 0 26)"><line x1="0" y1="26" x2="0" y2="7"/><line x1="0" y1="13" x2="-5" y2="9"/><line x1="0" y1="13" x2="5" y2="9"/><line x1="0" y1="19" x2="-4" y2="16"/><line x1="0" y1="19" x2="4" y2="16"/></g>`).join("")}</g>`,
       };
       const DROP = (day) => day === dropDay && !reduced
