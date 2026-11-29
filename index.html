@@ -713,16 +713,16 @@
 
     // Day 3 questions: [question, option A, option B, Patrick's answer ("A", "B" or null)]
     const THIS_OR_THAT = [
-      ["Our perfect date", "Cozy night in", "Big night out", null],
-      ["Best way to talk", "Video call", "Voice messages", null],
-      ["Next trip together", "Beach", "Mountains", null],
-      ["Morning or night", "Morning call", "Late-night call", null],
-      ["Christmas food", "Cookies", "Christmas dinner", null],
-      ["Movie night pick", "Romcom", "Thriller", null],
-      ["Zeus would choose", "A long walk", "A long nap", null],
-      ["Gifts", "Handmade", "Surprise from a shop", null],
-      ["Snow day", "Snowball fight", "Hot chocolate inside", null],
-      ["Who said 'I love you' first?", "You", "Me", null],
+      ["Our perfect date", "Cozy night in", "Big night out", "A"],
+      ["Best way to talk", "Video call", "Voice messages", "A"],
+      ["Next trip together", "City trip", "Nature trip", "B"],
+      ["Sunrise or sunset", "Sunrise", "Sunset", "B"],
+      ["Lazy Sunday", "Staying in bed", "Going out exploring", "B"],
+      ["Movie night", "A movie", "A series", "B"],
+      ["Love notes", "A handwritten letter", "A surprise voice message", "A"],
+      ["Gifts", "Handmade", "A surprise from a shop", "A"],
+      ["Our future home", "City", "Countryside", "A"],
+      ["Best part of seeing each other again", "The first hug at the airport", "Falling asleep next to each other", "B"],
     ];
 
     // Day 6 stats: set value to a number when you have it (null shows "?")
@@ -784,9 +784,8 @@
         emoji: "🎲",
         html: `<div class="day">
           <h3>This or that?</h3>
-          <p>Ten quick questions. Let's see how often we pick the same.</p>
+          <p>Ten quick questions. Can you guess what I would pick?</p>
           <div id="tot"></div>
-          <div class="ph">check the questions and add your own answers in THIS_OR_THAT</div>
           ${reason(27, "I love that you can see things from my point of view")}
         </div>`,
         init(root) {
@@ -802,8 +801,8 @@
             } else {
               const known = THIS_OR_THAT.filter((t) => t[3]);
               const same = THIS_OR_THAT.filter((t, k) => t[3] && t[3] === picks[k]).length;
-              el.innerHTML = `<div class="tot-q">${known.length ? `We matched on <b>${same} of ${known.length}</b>!` : "All done!"}</div>
-                <ul class="tot-list">${THIS_OR_THAT.map((t, k) => `<li>${t[0]}: <b>${picks[k] === "A" ? t[1] : t[2]}</b>${t[3] ? ` · Patrick: <b>${t[3] === "A" ? t[1] : t[2]}</b>` : ""}</li>`).join("")}</ul>
+              el.innerHTML = `<div class="tot-q">${known.length ? `You guessed <b>${same} of ${known.length}</b> right! ${same >= 8 ? "You know me so well 💖" : same >= 5 ? "Not bad at all 😊" : "Now you know me a little better 😉"}` : "All done!"}</div>
+                <ul class="tot-list">${THIS_OR_THAT.map((t, k) => `<li>${t[3] === picks[k] ? "✅" : "❌"} ${t[0]}: you guessed <b>${picks[k] === "A" ? t[1] : t[2]}</b>${t[3] ? ` · Patrick: <b>${t[3] === "A" ? t[1] : t[2]}</b>` : ""}</li>`).join("")}</ul>
                 <button class="btn ghost" id="totAgain">Play again</button>`;
               el.querySelector("#totAgain").onclick = () => { picks.length = 0; show(); };
             }
