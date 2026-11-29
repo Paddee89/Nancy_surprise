@@ -635,6 +635,18 @@
     @media (prefers-reduced-motion: reduce) { .floater { animation: none; } .floater .bob, .beach .wave, .beach .cloud, .beach .foam { animation: none; } }
     /* journey */
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 16px auto; max-width: 880px; }
+    .story { max-width: 520px; margin: 18px auto 8px; }
+    .story-card { min-height: 210px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 26px 18px; border-radius: 18px; border: 1px solid rgba(244,201,93,.35); background: radial-gradient(circle at 50% 0%, rgba(244,201,93,.14), rgba(255,255,255,.03) 70%); }
+    .story-card.in { animation: storyIn .6s cubic-bezier(.2,.7,.3,1); }
+    @keyframes storyIn { from { opacity: 0; transform: translateY(14px) scale(.97); } }
+    .story-card .v { font-size: clamp(2.8rem, 9vw, 4.4rem); font-weight: 900; line-height: 1.05; color: var(--gold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .story-card .l { font-size: 1.15rem; color: var(--text); margin-top: 6px; }
+    .story-card .n { font-size: .95rem; color: var(--gold); opacity: .85; margin-top: 6px; }
+    .story-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
+    .dots { display: flex; gap: 8px; }
+    .dots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,.2); transition: background .3s; }
+    .dots i.on { background: var(--gold); }
+    .after { display: none; } .after.on { display: block; animation: storyIn .6s ease; }
     .stat { background: rgba(255,255,255,.05); border: 1px solid rgba(244,201,93,.3); border-radius: 14px; padding: 14px 10px; }
     .stat .v { display: block; font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 900; color: var(--gold); font-variant-numeric: tabular-nums; white-space: nowrap; }
     .stat .l { display: block; font-size: 0.85rem; color: var(--secondary-text); }
@@ -935,19 +947,40 @@
         html: `<div class="day">
           <h3>Our journey so far</h3>
           <p>Long distance in numbers. Every one of these was worth it.</p>
-          <div class="stats" id="stats">${JOURNEY.map((s) => `<div class="stat"><span class="v" data-v="${s.v}" data-s="${s.s || ""}">0</span><span class="l">${s.l}</span><span class="n">${s.note}</span></div>`).join("")}</div>
-          <p>And because numbers aren't everything…</p>
-          <button class="btn" id="couponBtn">Open your bonus surprise</button>
-          <div class="coupon" id="coupon"><div class="t">🎟️ Coupon</div><p class="cp-what">Good for one candlelit hot stone massage at home: warm stones, scented oils, soft music, and no rushing.</p><p>Valid: the next time we are together.</p></div>
+          <div class="story" id="story">
+            <div class="story-card" id="storyCard"><span class="v"></span><span class="l"></span><span class="n"></span></div>
+            <div class="story-nav"><div class="dots" id="storyDots"></div><button class="btn ghost" id="storyNext" type="button">Next ›</button></div>
+          </div>
+          <div class="after" id="after">
+            <p>And because numbers aren't everything…</p>
+            <button class="btn" id="couponBtn">Open your bonus surprise</button>
+            <div class="coupon" id="coupon"><div class="t">🎟️ Coupon</div><p class="cp-what">Good for one candlelit hot stone massage at home: warm stones, scented oils, soft music, and no rushing.</p><p>Valid: the next time we are together.</p></div>
+          </div>
           ${reason(30, "I love how you make the distance feel smaller")}
         </div>`,
         init(root) {
-          root.querySelectorAll(".stat .v").forEach((el) => {
-            const target = +el.dataset.v; if (isNaN(target)) { el.textContent = el.dataset.v; return; }
-            const t0 = performance.now(), dur = 1600;
-            const step = (t) => { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(target * (1 - (1 - k) ** 3)).toLocaleString("en-US") + (k === 1 ? el.dataset.s : ""); if (k < 1) requestAnimationFrame(step); };
-            requestAnimationFrame(step);
-          });
+          const card = root.querySelector("#storyCard"), dots = root.querySelector("#storyDots"), next = root.querySelector("#storyNext"), after = root.querySelector("#after");
+          const v = card.querySelector(".v"), l = card.querySelector(".l"), n = card.querySelector(".n");
+          dots.innerHTML = JOURNEY.map(() => "<i></i>").join("");
+          let idx = -1, timer = null, raf = null;
+          const show = (k) => {
+            idx = k; clearTimeout(timer); cancelAnimationFrame(raf);
+            const st = JOURNEY[k];
+            card.classList.remove("in"); void card.offsetWidth; card.classList.add("in");
+            l.textContent = st.l; n.textContent = st.note;
+            dots.querySelectorAll("i").forEach((d, m) => d.classList.toggle("on", m <= k));
+            const target = +st.v;
+            const done = () => {
+              if (k === JOURNEY.length - 1) { after.classList.add("on"); next.textContent = "See again ↺"; }
+              else timer = setTimeout(() => { if (document.body.contains(card)) show(k + 1); }, 2600);
+            };
+            if (isNaN(target)) { v.textContent = st.v; done(); return; }
+            const t0 = performance.now(), dur = 1800;
+            const step = (t) => { const q = Math.min(1, (t - t0) / dur); v.textContent = Math.round(target * (1 - (1 - q) ** 3)).toLocaleString("en-US") + (q === 1 ? st.s || "" : ""); if (q < 1) raf = requestAnimationFrame(step); else done(); };
+            raf = requestAnimationFrame(step);
+          };
+          next.onclick = () => { if (idx >= JOURNEY.length - 1) { next.textContent = "Next ›"; show(0); } else show(idx + 1); };
+          show(0);
           root.querySelector("#couponBtn").onclick = (e) => { root.querySelector("#coupon").classList.add("on"); e.target.remove(); };
         },
       },
