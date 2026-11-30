@@ -652,10 +652,16 @@
     @keyframes spLeaf { to { transform: scale(1); } }
     @media (prefers-reduced-motion: reduce) { .sprout .sp-stem, .sprout .sp-leaf { animation: none; stroke-dashoffset: 0; transform: none; } }
     /* Day 14 crane */
-    .crane-stage { width: min(280px, 72%); margin: 0 auto; cursor: pointer; outline: none; }
+    .crane-stage { width: min(300px, 76%); margin: 0 auto; cursor: grab; outline: none; }
     .crane-stage:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 12px; }
     .crane-stage svg { display: block; width: 100%; overflow: visible; }
     .crane-stage polygon { stroke-width: .8; stroke-linejoin: round; }
+    .crane-stage { touch-action: none; user-select: none; -webkit-user-select: none; }
+    .crane-stage .cr-guide { pointer-events: none; transition: opacity .2s; }
+    .crane-stage .cr-ghost { fill: none; stroke: rgba(244, 201, 93, .5); stroke-width: 1; stroke-dasharray: 3 3; }
+    .crane-stage .cr-fold { stroke: #fff; stroke-width: 1.6; stroke-dasharray: 5 4; opacity: .9; }
+    .crane-stage .cr-arrow { stroke: #f4c95d; stroke-width: 2.4; stroke-linecap: round; }
+    .crane-stage .cr-grab { fill: #f4c95d; animation: pulse 1.4s ease-in-out infinite; }
     .crane-stage .wing { transform-box: view-box; transform-origin: 100px 138px; }
     .crane-stage.flying .wing { animation: flap .32s ease-in-out infinite alternate; }
     .crane-stage.flying .fly { animation: flyAway 2.4s .3s ease-in forwards; transform-box: view-box; transform-origin: 100px 120px; }
@@ -1511,10 +1517,12 @@
         emoji: "🕊️",
         html: `<div class="day">
           <h3>A paper crane</h3>
-          <div class="crane-stage" id="crane" role="button" tabindex="0" aria-label="Fold the paper">
+          <div class="crane-stage" id="crane" tabindex="0" aria-label="Paper to fold. Drag along the arrow, or press Enter to fold.">
             <svg viewBox="0 0 200 200" aria-hidden="true">
+              <defs><marker id="crArrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#f4c95d"/></marker></defs>
               <ellipse class="cr-shadow" cx="100" cy="186" rx="62" ry="7" fill="rgba(0,0,0,.35)"/>
               <g class="fly">${'<polygon/>'.repeat(6)}</g>
+              <g class="cr-guide"></g>
             </svg>
           </div>
           <p class="pc-hint" id="craneHint"></p>
@@ -1522,7 +1530,8 @@
           ${reason(38, "I love how patient you are with me on bad days")}
         </div>`,
         init(root) {
-          const st = root.querySelector("#crane"), hint = root.querySelector("#craneHint"), msg = root.querySelector(".crane-msg");
+          const st = root.querySelector("#crane"), svg = st.querySelector("svg"), guide = st.querySelector(".cr-guide");
+          const hint = root.querySelector("#craneHint"), msg = root.querySelector(".crane-msg");
           const polys = [...st.querySelectorAll("polygon")];
           const COL = { F: "#ff9fb4", K: "#fff4f6", S: "#ffb6c8", D: "#f07d98", N: "none" };
           const A = [30, 30], B = [170, 30], C = [170, 170], D = [30, 170], M = [100, 100];
@@ -1530,6 +1539,10 @@
           const N1 = [100, 22], N2 = [114, 100], N3 = [100, 178], N4 = [86, 100], NC = [100, 96];
           const q = (c, ...pts) => ({ c, p: pts.length === 3 ? [...pts, pts[2]] : pts });
           const Z = (x = 100, y = 100) => q("N", [x, y], [x, y], [x, y], [x, y]);
+          const W_UP = [[100, 60], [114, 136], [100, 140], [86, 136]], BODY = q("S", [86, 136], [100, 130], [114, 136], [100, 148]);
+          const NECK_UP = q("F", [100, 140], [74, 136], [40, 84], [46, 82]), NECK = q("F", [100, 140], [72, 136], [36, 92], [44, 90]);
+          const TAIL_DOWN = q("F", [100, 140], [104, 150], [102, 176], [98, 176]), TAIL = q("F", [100, 140], [128, 136], [166, 98], [160, 94]);
+          const HEAD = q("D", [36, 92], [28, 100], [42, 94]);
           const f = {
             f0: [q("F", B, C, D), q("F", A, B, D), Z(), Z(), Z(), Z()],
             f1: [q("F", B, C, D), q("K", C, B, D), Z(), Z(), Z(), Z()],
@@ -1538,39 +1551,77 @@
             f3: [q("F", R, Bt, L, T), q("F", T, Bt, Bt, T), Z(), Z(), Z(), Z()],
             f3s: [q("F", T, Q, Bt, P), q("F", T, Bt, Bt, T), q("F", Bt, L, P), q("F", Bt, R, Q), Z(), Z()],
             f4: [q("F", T, Q, Bt, P), q("F", T, Bt, Bt, T), q("K", Bt, L2, P), q("K", Bt, L2, Q), Z(), Z()],
-            f5: [q("F", N1, N2, N3, N4), q("F", N1, N3, N3, N1), q("K", N3, NC, N4), q("K", N3, NC, N2), Z(100, 60), Z()],
-            f6: [q("D", [100, 136], [122, 70], [112, 138]), q("F", [100, 140], [72, 136], [36, 92], [44, 90]), q("F", [100, 140], [128, 136], [166, 98], [160, 94]), q("S", [70, 136], [100, 126], [130, 136], [100, 152]), q("F", [88, 136], [96, 62], [114, 136]), Z()],
+            f5: [q("F", N1, N2, N3, N4), q("F", N1, N3, N3, N1), q("K", N3, NC, N4), q("K", N3, NC, N2), Z(100, 60), Z(43, 83)],
+            f6: [q("D", ...W_UP), NECK_UP, TAIL_DOWN, BODY, q("F", ...W_UP), Z(43, 83)],
+            f7: [q("D", ...W_UP), NECK_UP, TAIL, BODY, q("F", ...W_UP), Z(43, 83)],
+            f8: [q("D", ...W_UP), NECK, TAIL, BODY, q("F", ...W_UP), HEAD],
+            f9: [q("D", [100, 136], [140, 72], [112, 138]), NECK, TAIL, BODY, q("F", [88, 136], [80, 60], [112, 136]), HEAD],
           };
-          const STEPS = [["f1", null, "Fold it in half"], ["f2", "f1s", "Fold it in half again"], ["f3", null, "Open it into a square"], ["f4", "f3s", "Fold the edges to the middle"], ["f5", null, "Lift the petal"], ["f6", null, "Shape the neck, tail and wings"]];
+          // [target frame, split frame, instruction, drag from, drag to, fold lines]
+          const STEPS = [
+            ["f1", null, "Fold it in half, corner to corner", A, C, [[B, D]]],
+            ["f2", "f1s", "Fold it in half again", B, D, [[C, M]]],
+            ["f3", null, "Open it up into a square", M, T, null],
+            ["f4", "f3s", "Fold both edges to the middle", L, L2, [[Bt, P], [Bt, Q]]],
+            ["f5", null, "Lift the petal all the way up", [100, 150], [100, 30], [[P, Q]]],
+            ["f6", null, "Fold the neck up", [92, 170], [40, 84], null],
+            ["f7", null, "Fold the tail up", [102, 176], [163, 96], null],
+            ["f8", null, "Fold the head down", [43, 83], [26, 104], null],
+            ["f9", null, "Open the wings", [100, 62], [142, 72], null],
+          ];
+          const pts = (a) => a.map((v) => v.join(",")).join(" ");
           const draw = (fr) => fr.forEach((pl, i) => {
-            polys[i].setAttribute("points", pl.p.map((v) => v.join(",")).join(" "));
+            polys[i].setAttribute("points", pts(pl.p));
             polys[i].setAttribute("fill", COL[pl.c]);
             polys[i].setAttribute("stroke", pl.c === "N" ? "none" : "#d76a85");
           });
-          const ease = (t) => (1 - Math.cos(Math.PI * t)) / 2;
-          let cur = f.f0, step = 0, busy = false;
-          const setHint = () => (hint.textContent = step < STEPS.length ? `Tap to fold (${step + 1}/${STEPS.length}): ${STEPS[step][2]}` : "");
-          draw(cur); setHint();
-          const go = () => {
-            if (busy || step >= STEPS.length) return;
-            const [to, split] = STEPS[step]; busy = true;
-            const from = split ? f[split] : cur, target = f[to], t0 = performance.now(), dur = 900;
-            const frame = (now) => {
-              const k = Math.min(1, (now - t0) / dur), e = ease(k);
-              draw(from.map((a, i) => ({ c: e < 0.5 ? a.c : target[i].c, p: a.p.map((v, j) => [v[0] + (target[i].p[j][0] - v[0]) * e, v[1] + (target[i].p[j][1] - v[1]) * e]) })));
-              if (k < 1) return requestAnimationFrame(frame);
-              cur = target; step++; busy = false; setHint();
-              if (step === STEPS.length) {
-                polys[0].classList.add("wing"); polys[4].classList.add("wing");
-                hint.textContent = "Ta-da! 🕊️";
-                setTimeout(() => st.classList.add("flying"), 900);
-                setTimeout(() => { st.hidden = true; msg.hidden = false; hint.textContent = "It flew off with a wish for you ✨"; }, 3400);
-              }
-            };
-            requestAnimationFrame(frame);
+          const mix = (from, to, e) => from.map((a, i) => ({ c: e < 0.5 ? a.c : to[i].c, p: a.p.map((v, j) => [v[0] + (to[i].p[j][0] - v[0]) * e, v[1] + (to[i].p[j][1] - v[1]) * e]) }));
+          let cur = f.f0, step = 0, from = null, prog = 0, dragging = null, busy = false;
+          const showGuide = () => {
+            if (step >= STEPS.length) { guide.innerHTML = ""; return; }
+            const [to, , , S, E, lines] = STEPS[step];
+            const ghost = f[to].filter((pl) => pl.c !== "N").map((pl) => `<polygon points="${pts(pl.p)}" class="cr-ghost"/>`).join("");
+            const folds = (lines || []).map(([a, b]) => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" class="cr-fold"/>`).join("");
+            guide.innerHTML = `${ghost}${folds}<line x1="${S[0]}" y1="${S[1]}" x2="${E[0]}" y2="${E[1]}" class="cr-arrow" marker-end="url(#crArrow)"/><circle cx="${S[0]}" cy="${S[1]}" r="5" class="cr-grab"/>`;
+            hint.textContent = `Step ${step + 1}/${STEPS.length}: ${STEPS[step][2]} (drag along the arrow)`;
           };
-          st.onclick = go;
-          st.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
+          const begin = () => { const [, split] = STEPS[step]; from = split ? f[split] : cur; };
+          const finish = () => {
+            cur = f[STEPS[step][0]]; draw(cur); step++; from = null; prog = 0;
+            if (step < STEPS.length) return showGuide();
+            guide.innerHTML = "";
+            polys[0].classList.add("wing"); polys[4].classList.add("wing");
+            hint.textContent = "Ta-da! 🕊️";
+            setTimeout(() => st.classList.add("flying"), 900);
+            setTimeout(() => { st.hidden = true; msg.hidden = false; hint.textContent = "It flew off with a wish for you ✨"; }, 3400);
+          };
+          const animateTo = (goal) => {
+            busy = true; const p0 = prog, t0 = performance.now(), dur = 380 * Math.abs(goal - p0) + 120;
+            const tick = (now) => {
+              const k = Math.min(1, (now - t0) / dur); prog = p0 + (goal - p0) * k;
+              draw(mix(from, f[STEPS[step][0]], prog));
+              if (k < 1) return requestAnimationFrame(tick);
+              busy = false;
+              if (goal === 1) finish(); else { draw(from); guide.style.opacity = 1; }
+            };
+            requestAnimationFrame(tick);
+          };
+          const toSvg = (e) => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const m = pt.matrixTransform(svg.getScreenCTM().inverse()); return [m.x, m.y]; };
+          st.addEventListener("pointerdown", (e) => {
+            if (busy || step >= STEPS.length) return;
+            e.preventDefault(); st.setPointerCapture(e.pointerId);
+            begin(); dragging = toSvg(e); guide.style.opacity = .35;
+          });
+          st.addEventListener("pointermove", (e) => {
+            if (!dragging) return;
+            const [, , , S, E] = STEPS[step], [x, y] = toSvg(e), vx = E[0] - S[0], vy = E[1] - S[1];
+            prog = Math.max(0, Math.min(1, ((x - dragging[0]) * vx + (y - dragging[1]) * vy) / (vx * vx + vy * vy)));
+            draw(mix(from, f[STEPS[step][0]], prog));
+          });
+          const release = () => { if (!dragging) return; dragging = null; animateTo(prog > 0.55 ? 1 : 0); };
+          st.addEventListener("pointerup", release); st.addEventListener("pointercancel", release);
+          st.onkeydown = (e) => { if ((e.key === "Enter" || e.key === " ") && !busy && step < STEPS.length) { e.preventDefault(); begin(); animateTo(1); } };
+          draw(cur); showGuide();
         },
       },
     });
