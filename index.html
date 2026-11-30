@@ -975,7 +975,7 @@
     const WAVELENGTH = [
       ["The laziest people in the world", "Laziest", "Least lazy"],
       ["Gifts", "Worst gift ever", "Best gift ever"],
-      ["Animals", "Cutest", "Ugliest"],
+      ["Animals", "Ugliest", "Cutest"],
       ["Songs", "Worst to sing at karaoke", "Best to sing at karaoke"],
       ["Superpowers", "Most useless", "Most useful"],
       ["Celebrities", "Least likely to survive a zombie apocalypse", "Most likely to survive"],
@@ -1436,13 +1436,7 @@
         init(root) {
           const wl = root.querySelector("#wl"), steps = wl.querySelectorAll(".wl-step");
           const NAMES = ["Nancy", "Patrick"], R = WAVELENGTH.length;
-          // every game: new order of the clues, and each scale randomly flipped left/right
-          let deck = [];
-          const shuffleDeck = () => {
-            deck = WAVELENGTH.map((w) => (Math.random() < 0.5 ? [w[0], w[2], w[1]] : [...w]));
-            for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
-          };
-          shuffleDeck();
+
           let round = 0, target = 50, score = 0;
           const $ = (q) => wl.querySelector(q);
           const step = (name) => steps.forEach((st) => (st.hidden = st.dataset.step !== name));
@@ -1451,7 +1445,7 @@
             $("#wlScore").textContent = `Score: ${score} / ${R * 4}`;
           };
           const setMeter = (sc, showTarget) => {
-            const [q, a, b] = deck[round];
+            const [q, a, b] = WAVELENGTH[round];
             sc.querySelector(".wl-prompt").textContent = q;
             const ends = sc.querySelectorAll(".wl-ends span"); ends[0].textContent = "← " + a; ends[1].textContent = b + " →";
             const z = sc.querySelector(".wl-zones"); z.style.setProperty("--t", target + "%"); z.classList.toggle("on", showTarget);
@@ -1496,7 +1490,7 @@
             head();
           };
           next.onclick = () => { round++; ready(); };
-          $("#wlAgain").onclick = () => { round = 0; score = 0; shuffleDeck(); ready(); };
+          $("#wlAgain").onclick = () => { round = 0; score = 0; ready(); };
           ready();
         },
       },
