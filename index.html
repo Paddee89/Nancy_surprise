@@ -592,8 +592,8 @@
     .flight text { font: 600 11px system-ui, sans-serif; fill: var(--secondary-text); }
     .flight .fl-heart { font-size: 13px; }
     /* Day 9 playlist */
-    .vinyl { width: 96px; margin: 0 auto 4px; animation: spin 6s linear infinite; }
-    @keyframes spin { to { transform: rotate(360deg); } }
+    .vinyl { width: 96px; margin: 0 auto 4px; animation: vinylSpin 6s linear infinite; }
+    @keyframes vinylSpin { to { transform: rotate(360deg); } }
     .spotify { display: block; width: 100%; max-width: 560px; height: 352px; margin: 12px auto 4px; border: 0; border-radius: 12px; }
     /* Day 10 postcard */
     .pc-wrap { perspective: 1200px; width: min(560px, 100%); margin: 12px auto 4px; }
@@ -740,7 +740,8 @@
     .floater:focus-visible { outline: 2px dashed #fff; border-radius: 50%; }
     .floater .bob { width: 100%; height: 100%; animation: bob 2.8s ease-in-out infinite; }
     .floater svg { width: 100%; height: 100%; transform: rotate(-68deg); filter: drop-shadow(0 8px 6px rgba(0, 40, 60, .35)); }
-    @keyframes approach { from { left: 72%; top: 47%; transform: scale(.2); } to { left: 50%; top: 72%; transform: scale(1); } }
+    @keyframes approach { 0% { left: 74%; top: 46%; transform: scale(.22); } 72% { left: 52%; top: 70%; transform: scale(.95); } 84% { left: 49%; top: 80%; transform: scale(1); } 92% { left: 50%; top: 77%; transform: scale(1); } 100% { left: 48%; top: 82%; transform: scale(1); } }
+    .beach.ashore .floater .bob { animation: none; transform: rotate(-10deg); transition: transform .6s; }
     @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-9px) rotate(6deg); } }
     .beach.zoom .floater { animation-play-state: paused; }
     .tap-again { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 3; opacity: 0; pointer-events: none; transition: opacity .5s .9s; border: 0; border-radius: 999px; padding: 8px 16px; min-height: 40px; background: rgba(11,23,36,.7); color: #fff; font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
@@ -765,7 +766,7 @@
     .parch::before { top: -8px; } .parch::after { bottom: -8px; }
     .parch p { margin: 0 0 .5em; color: #3b2512 !important; max-width: none; }
     .parch .sig { text-align: right; font-weight: 700; font-size: 1.15em; margin: .4em 0 0; }
-    @media (prefers-reduced-motion: reduce) { .floater { animation: none; } .floater .bob, .beach .wave, .beach .cloud, .beach .foam { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { .floater .bob, .beach .wave, .beach .cloud, .beach .foam { animation: none; } }
     /* journey */
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 16px auto; max-width: 880px; }
     .story { max-width: 520px; margin: 18px auto 8px; }
@@ -1106,12 +1107,15 @@
         </div>`,
         init(root) {
           const beach = root.querySelector("#beach"), fl = root.querySelector("#floater"), scene = beach.querySelector(".scene");
+          // restart the drift each time the door opens, and let the bottle settle on the sand at the end
+          fl.style.animation = "none"; void fl.offsetWidth; fl.style.animation = "";
+          fl.addEventListener("animationend", (e) => { if (e.animationName === "approach") beach.classList.add("ashore"); });
           fl.onclick = () => {
             if (beach.classList.contains("zoom")) { fl.onclick2(); return; }
             const b = beach.getBoundingClientRect(), r = fl.getBoundingClientRect();
             scene.style.transformOrigin = `${r.left + r.width / 2 - b.left}px ${r.top + r.height / 2 - b.top}px`;
             beach.classList.add("zoom");
-            scene.style.transform = "scale(3.2)";
+            scene.style.transform = `scale(${b.width < 500 ? 2.2 : 3.2})`;
           };
           root.querySelector("#tapAgain").onclick = () => fl.onclick2();
           fl.onclick2 = () => {
