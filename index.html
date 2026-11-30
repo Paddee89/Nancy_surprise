@@ -701,6 +701,8 @@
     /* day 12: wavelength */
     .wl { max-width: 620px; margin: 14px auto; }
     .wl-small { font-size: .85rem; color: var(--secondary-text); }
+    .wl-intro { max-width: 620px; margin: 0 auto 8px; text-align: left; font-size: .95rem; }
+    .wl-intro p { margin: 0 0 8px; }
     .wl-head { display: flex; justify-content: space-between; font-size: .9rem; color: var(--secondary-text); margin-bottom: 10px; }
     .wl-big { font-size: 1.25rem; color: var(--text); margin: 18px 0; }
     .wl-clue { font-size: 1.15rem; color: var(--text); margin: 0 0 4px; }
@@ -1398,7 +1400,8 @@
         emoji: "📡",
         html: `<div class="day">
           <h3>On the same wavelength</h3>
-          <p>Play together on a call. Give a clue, find the spot.</p>
+          <div class="wl-intro"><p><b>It is the weekend, and we can play a game together!</b></p>
+          <p>In the following, we will each be given a clue (example: the laziest people in the world). A meter will then randomly pick a position on a scale between the lowest (laziest) and highest (least lazy) extreme. One of us will have to give an answer to the clue, corresponding to what they think the position of the meter indicates. The other person then gets only the answer and has to place the scale on the meter. The closer we get, the more points we get!</p></div>
           <div class="wl" id="wl">
             <div class="wl-head"><span id="wlRound"></span><span id="wlScore"></span></div>
             <div class="wl-step" data-step="ready">
@@ -1433,6 +1436,13 @@
         init(root) {
           const wl = root.querySelector("#wl"), steps = wl.querySelectorAll(".wl-step");
           const NAMES = ["Nancy", "Patrick"], R = WAVELENGTH.length;
+          // every game: new order of the clues, and each scale randomly flipped left/right
+          let deck = [];
+          const shuffleDeck = () => {
+            deck = WAVELENGTH.map((w) => (Math.random() < 0.5 ? [w[0], w[2], w[1]] : [...w]));
+            for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+          };
+          shuffleDeck();
           let round = 0, target = 50, score = 0;
           const $ = (q) => wl.querySelector(q);
           const step = (name) => steps.forEach((st) => (st.hidden = st.dataset.step !== name));
@@ -1441,7 +1451,7 @@
             $("#wlScore").textContent = `Score: ${score} / ${R * 4}`;
           };
           const setMeter = (sc, showTarget) => {
-            const [q, a, b] = WAVELENGTH[round];
+            const [q, a, b] = deck[round];
             sc.querySelector(".wl-prompt").textContent = q;
             const ends = sc.querySelectorAll(".wl-ends span"); ends[0].textContent = "← " + a; ends[1].textContent = b + " →";
             const z = sc.querySelector(".wl-zones"); z.style.setProperty("--t", target + "%"); z.classList.toggle("on", showTarget);
@@ -1486,7 +1496,7 @@
             head();
           };
           next.onclick = () => { round++; ready(); };
-          $("#wlAgain").onclick = () => { round = 0; score = 0; ready(); };
+          $("#wlAgain").onclick = () => { round = 0; score = 0; shuffleDeck(); ready(); };
           ready();
         },
       },
