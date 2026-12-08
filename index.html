@@ -702,6 +702,7 @@
     .gacha-wrap { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; align-items: flex-start; margin: 8px auto; }
     .gacha { width: min(250px, 70vw); user-select: none; -webkit-user-select: none; }
     .gacha svg { display: block; width: 100%; overflow: visible; }
+    .gacha .crank:focus:not(:focus-visible) { outline: none; }
     .gacha .crank { transform-box: fill-box; transform-origin: center; cursor: pointer; }
     .gacha .crank.ready .knob { animation: pulse 1.2s ease-in-out infinite; }
     .gacha .crank.spin { animation: crank 1s ease-in-out; }
@@ -1722,13 +1723,13 @@
     // Day 16 capsules: text, or null for a blank capsule Nancy fills in herself.
     const CAPSULES = [
       "Walk under the cherry blossoms in Kyoto",
-      "Swim with sea turtles in Costa Rica",
+      "See the northern lights together",
       null,
-      "Learn to dance salsa together",
-      "A road trip with no plan at all",
+      "A road trip to medieval castles",
+      "Plant a tree together",
       null,
       "Go stargazing far away from any city",
-      "Adopt a pet together",
+      "Buy a house together",
       null,
     ];
     const CAP_KEY = "advent2026-capsules", MISSION_KEY = "advent2026-missions";
@@ -1886,11 +1887,11 @@
           const capsule = (x, y, r, i, rot = 0) => { const [a, b] = PAL[i % PAL.length]; return `<g transform="rotate(${rot} ${x} ${y})"><path d="M${x - r} ${y} A${r} ${r} 0 0 1 ${x + r} ${y}Z" fill="${a}"/><path d="M${x - r} ${y} A${r} ${r} 0 0 0 ${x + r} ${y}Z" fill="${b}"/><line x1="${x - r}" y1="${y}" x2="${x + r}" y2="${y}" stroke="rgba(0,0,0,.25)" stroke-width="1"/></g>`; };
           const saved = store.get(CAP_KEY, { list: [], hers: [] });
           let idx = Math.min(saved.list.length, CAPSULES.length), stage = "coin";
-          const renderBalls = () => {
-            let s = 11, h = "";
-            const left = Math.round((CAPSULES.length - idx) * 1.6);
-            for (let i = 0; i < left; i++) { s = (s * 16807) % 2147483647; const x = 40 + (s % 120); s = (s * 16807) % 2147483647; const y = 168 - 15 - (i % 4) * 22 - (s % 10); h += capsule(x, y, 15, i, s % 180); }
-            svg.querySelector(".balls").innerHTML = h;
+          // one ball per capsule: bottom row first, so the top balls leave first
+          const SPOTS = [[57, 147, 10], [85, 149, -30], [113, 147, 50], [141, 146, 80], [71, 122, 120], [99, 121, -60], [127, 123, 20], [85, 96, 160], [113, 97, -100]];
+          const renderBalls = (out = 0) => {
+            const left = CAPSULES.length - idx - out;
+            svg.querySelector(".balls").innerHTML = SPOTS.slice(0, left).map(([x, y, rot], i) => capsule(x, y, 14, i, rot)).join("");
           };
           const renderList = () => {
             list.innerHTML = saved.list.map((t, i) => `<li class="${saved.hers.includes(i) ? "hers" : ""}">${esc(t)}</li>`).join("");
@@ -1919,8 +1920,8 @@
             crank.classList.remove("spin"); void crank.getBBox(); crank.classList.add("spin");
             svg.querySelector(".dome").classList.add("shake");
             setTimeout(() => {
-              svg.querySelector(".dome").classList.remove("shake"); crank.classList.remove("spin");
-              chute.innerHTML = `<g class="out" role="button" tabindex="0" aria-label="Open the capsule">${capsule(100, 264, 15, idx, -25)}<circle class="tap" cx="100" cy="264" r="20" fill="none" stroke="#fff" stroke-width="1.5"/></g>`;
+              svg.querySelector(".dome").classList.remove("shake"); crank.classList.remove("spin"); renderBalls(1);
+              chute.innerHTML = `<g class="out" role="button" tabindex="0" aria-label="Open the capsule">${capsule(100, 264, 14, CAPSULES.length - idx - 1, -25)}<circle class="tap" cx="100" cy="264" r="20" fill="none" stroke="#fff" stroke-width="1.5"/></g>`;
               stage = "capsule"; hint.textContent = "Tap the capsule to open it";
             }, 1000);
           };
