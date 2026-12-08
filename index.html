@@ -673,6 +673,87 @@
     @keyframes flyAway { 0% { transform: none; } 30% { transform: translate(10px, -20px) rotate(-6deg); } 100% { transform: translate(260px, -320px) scale(.35) rotate(-14deg); opacity: 0; } }
     .crane-msg { max-width: 460px; margin: 10px auto; animation: owUp .7s ease both; }
     @media (prefers-reduced-motion: reduce) { .crane-stage.flying .wing, .crane-stage.flying .fly { animation: none; } }
+    /* Day 15 night sky */
+    .sky-wrap { position: relative; width: min(440px, 92%); margin: 6px auto; }
+    .sky { display: block; width: 100%; height: auto; cursor: pointer; border-radius: 50%; box-shadow: 0 0 0 2px rgba(244, 201, 93, .35), 0 14px 40px rgba(0,0,0,.55); outline: none; }
+    .sky:focus-visible { box-shadow: 0 0 0 3px var(--gold), 0 14px 40px rgba(0,0,0,.55); }
+    .sky .st { fill: #fff; }
+    .sky .tw { animation: twinkle 3.2s ease-in-out infinite; }
+    .sky .cl path { fill: none; stroke: rgba(244, 201, 93, .8); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+    .sky .cl text { font: 600 22px system-ui, sans-serif; fill: rgba(244, 201, 93, .85); opacity: 0; transition: opacity .8s .6s; text-anchor: middle; }
+    .sky .cl.on path { animation: draw 1.4s ease forwards; }
+    .sky .cl.on text { opacity: 1; }
+    .sky .dir { font: 700 24px system-ui, sans-serif; fill: rgba(255,255,255,.55); text-anchor: middle; dominant-baseline: middle; }
+    .sky .lbl { font: 600 19px system-ui, sans-serif; fill: rgba(255,255,255,.7); }
+    .sky .lovers { cursor: pointer; }
+    .sky .lovers circle.halo { fill: none; stroke: #ffc2d1; stroke-width: 3; opacity: 0; }
+    .sky.done .lovers circle.halo { animation: pulse 1.8s ease-in-out infinite; }
+    .sky .shoot { stroke: #fff; stroke-width: 3; stroke-linecap: round; opacity: 0; }
+    .sky.done .shoot { animation: shoot 1.3s .4s ease-out forwards; }
+    @keyframes shoot { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(-320px, 200px); } }
+    .sky-line { font-family: "Caveat", cursive; font-size: clamp(1.7rem, 1.2rem + 1.6vw, 2.3rem); color: #ffe6a8 !important; margin: 10px auto 2px !important; animation: owUp .9s ease both; }
+    .sky-note { max-width: 420px; margin: 8px auto; }
+    /* Day 16 capsule machine */
+    .gacha-wrap { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; align-items: flex-start; margin: 8px auto; }
+    .gacha { width: min(250px, 70vw); user-select: none; -webkit-user-select: none; }
+    .gacha svg { display: block; width: 100%; overflow: visible; }
+    .gacha .crank { transform-box: fill-box; transform-origin: center; cursor: pointer; }
+    .gacha .crank.ready .knob { animation: pulse 1.2s ease-in-out infinite; }
+    .gacha .crank.spin { animation: crank 1s ease-in-out; }
+    @keyframes crank { to { transform: rotate(360deg); } }
+    .gacha .dome.shake { animation: shake .5s ease-in-out 2; transform-box: fill-box; transform-origin: 50% 100%; }
+    @keyframes shake { 25% { transform: rotate(-2deg); } 75% { transform: rotate(2deg); } }
+    .gacha .coinfly { animation: coinIn .7s ease-in forwards; }
+    @keyframes coinIn { 0% { transform: translate(0, 90px) scale(1.2); } 70% { transform: translate(0, 0) scale(1); } 100% { transform: translate(0, 0) scale(.2); opacity: 0; } }
+    .gacha .out { cursor: pointer; transform-box: fill-box; transform-origin: center; animation: capDrop .7s cubic-bezier(.3, 1.6, .5, 1) both; }
+    .gacha .out .tap { animation: pulse 1.2s ease-in-out infinite; }
+    @keyframes capDrop { from { transform: translateY(-50px) rotate(-90deg); opacity: 0; } }
+    .coins { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 6px 0; min-height: 34px; }
+    .coin-btn { width: 32px; height: 32px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: radial-gradient(circle at 35% 30%, #fff1b8, #e0b045 55%, #a87a22); box-shadow: 0 2px 4px rgba(0,0,0,.4); color: #7a5410; font: 800 14px system-ui; }
+    .coin-btn:disabled { opacity: .35; cursor: default; }
+    .coin-btn:not(:disabled):first-child { animation: pulse 1.4s ease-in-out infinite; }
+    .cap-paper { max-width: 340px; margin: 10px auto; animation: owUp .5s ease both; }
+    .cap-paper .ow-card { margin: 0 auto; padding: 18px 20px 14px; text-align: center; }
+    .cap-paper input { width: 100%; box-sizing: border-box; font: 600 1.25rem "Caveat", cursive; padding: 6px 10px; border: 1.5px dashed #c9a56a; border-radius: 8px; background: rgba(255,255,255,.6); color: #3b2512; }
+    .bucket { width: min(300px, 90vw); text-align: left; }
+    .bucket svg { display: block; width: 110px; margin: 0 auto; }
+    .bucket ol { margin: 6px 0 0; padding-left: 1.4em; font-family: "Caveat", cursive; font-size: 1.3rem; line-height: 1.2; color: #ffe6a8; }
+    .bucket li { animation: owUp .5s ease both; }
+    .bucket li.hers { color: #ffc2d1; }
+    .bucket .count { text-align: center; font-size: .85rem; color: var(--secondary-text); }
+    /* Day 17 travel */
+    .trip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; max-width: 600px; margin: 12px auto; }
+    @media (max-width: 520px) { .trip { grid-template-columns: 1fr; } }
+    .trip-card { background: rgba(255,255,255,.06); border: 1px solid rgba(244, 201, 93, .3); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .trip-card svg { width: 120px; height: 96px; }
+    .trip-card h4 { margin: 2px 0 0; font-size: 1.05rem; }
+    .modal-body .trip-card p { font-size: .9rem; margin: 0; flex: 1; }
+    .radio .needle { animation: tune 3s ease-in-out infinite alternate; }
+    @keyframes tune { from { transform: translateX(-26px); } to { transform: translateX(26px); } }
+    .radio .wave { animation: wave 1.6s ease-out infinite; opacity: 0; transform-box: fill-box; transform-origin: 0 50%; }
+    .radio .wave.w2 { animation-delay: .5s; } .radio .wave.w3 { animation-delay: 1s; }
+    @keyframes wave { 0% { opacity: 0; transform: scale(.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.3); } }
+    .win .curtain { animation: curtain 4s ease-in-out infinite alternate; transform-box: fill-box; }
+    .win .curtain.l { transform-origin: 0 0; } .win .curtain.r { transform-origin: 100% 0; }
+    @keyframes curtain { to { transform: scaleX(.55); } }
+    .missions { max-width: 460px; margin: 10px auto; text-align: left; list-style: none; padding: 0; }
+    .missions label { display: flex; gap: 10px; align-items: flex-start; padding: 7px 10px; border-radius: 10px; cursor: pointer; color: var(--text); }
+    .missions label:hover { background: rgba(255,255,255,.05); }
+    .missions input { accent-color: #f4c95d; width: 18px; height: 18px; margin-top: 2px; flex: none; }
+    .missions input:checked + span { text-decoration: line-through; opacity: .6; }
+    /* Day 18 dandelion */
+    .dl-stage { position: relative; width: min(300px, 80%); margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; outline: none; }
+    .dl-stage svg { display: block; width: 100%; overflow: visible; }
+    .dl-stage .seed { transition: transform 3.2s cubic-bezier(.2, .6, .3, 1), opacity 3.2s ease-in; transform-box: view-box; }
+    .dl-stage .seed.gone { opacity: 0; }
+    .dl-stage.wobble .head { animation: shake .4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+    .dl-wish { width: min(420px, 100%); box-sizing: border-box; min-height: 70px; font: 600 1.3rem "Caveat", cursive; padding: 8px 12px; border-radius: 10px; border: 1.5px dashed rgba(244, 201, 93, .7); background: rgba(255,255,255,.06); color: var(--text); resize: vertical; }
+    .dl-meter { width: min(260px, 80%); height: 8px; margin: 8px auto; border-radius: 4px; background: rgba(255,255,255,.12); overflow: hidden; }
+    .dl-meter i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffc2d1, #f4c95d); transition: width .1s; }
+    .dl-fly { font-family: "Caveat", cursive; font-size: 1.4rem; color: #ffe6a8; animation: wishAway 3.5s ease-in forwards; margin: 4px auto; max-width: 420px; }
+    @keyframes wishAway { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(120px, -160px) scale(.6) rotate(-8deg); filter: blur(2px); } }
+    .dl-step[hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) { .sky .tw, .radio .needle, .radio .wave, .win .curtain { animation: none; } .radio .wave { opacity: .7; } }
     /* ------- WEEK 1 CONTENT -------- */
     .day { max-width: 760px; margin: 0 auto; text-align: center; color: var(--text); }
     .day h3 { font-size: 1.35rem; margin: 4px 0 6px; }
@@ -1628,8 +1709,376 @@
         },
       },
     });
+    // ======== DAYS 15-18 ========
+    // Day 15: real sky over Zürich, Oct 3 2025, 23:00 (Yale Bright Star Catalogue, mag <= 4.8, computed with PyEphem).
+    // stars: [x, y, magnitude, colour class]; 1000x1000 chart, zenith in the middle, north up, east left.
+    const SKY_ZRH = {"stars":[[370,722,4.6,2],[405,561,2.1,0],[445,441,2.3,1],[383,620,2.8,0],[388,597,4.8,3],[345,795,4.4,3],[410,520,4.6,0],[406,527,4.5,0],[348,736,3.6,3],[426,454,4.7,0],[441,421,4.2,0],[422,454,3.7,0],[386,534,4.4,0],[378,551,4.4,2],[380,544,3.3,3],[425,443,2.2,2],[412,466,4.8,0],[304,782,2.0,2],[406,474,4.5,0],[312,738,4.8,2],[361,569,4.1,3],[423,436,3.4,2],[332,643,4.4,3],[389,500,4.5,0],[314,684,4.8,3],[426,423,2.5,0],[422,429,4.6,2],[379,507,3.9,1],[350,568,4.4,2],[268,855,4.3,0],[489,329,4.2,3],[316,635,4.3,2],[278,727,3.5,3],[388,469,4.2,0],[363,513,2.1,3],[406,439,4.3,1],[332,572,4.7,2],[350,534,4.5,2],[336,556,4.7,2],[337,542,4.8,0],[433,389,4.7,2],[260,709,3.6,2],[412,416,2.7,1],[497,318,2.0,2],[299,587,3.6,2],[405,417,4.7,2],[356,479,4.1,2],[374,452,3.6,3],[265,628,4.4,3],[377,442,4.1,0],[216,747,3.5,2],[269,608,4.3,2],[218,711,4.7,1],[216,708,3.7,2],[410,395,3.4,0],[313,515,3.4,1],[285,557,4.8,0],[245,632,4.6,2],[288,550,2.6,1],[292,536,4.8,1],[432,370,4.5,0],[436,366,4.0,0],[180,774,4.0,3],[233,629,4.3,0],[341,462,2.3,3],[283,531,2.0,3],[315,485,3.0,1],[236,592,4.4,2],[305,484,4.0,0],[194,648,3.0,3],[354,423,4.7,3],[412,372,4.5,1],[216,582,4.3,0],[141,715,4.8,1],[176,615,4.1,0],[341,416,4.1,2],[264,488,4.7,0],[181,596,3.5,0],[125,697,4.2,0],[202,561,4.3,1],[109,730,4.5,1],[266,479,4.5,3],[363,393,3.8,3],[257,485,3.6,0],[297,446,4.2,1],[285,456,4.5,3],[349,400,4.0,2],[121,655,3.9,3],[297,435,4.7,0],[228,500,4.6,0],[228,500,4.6,0],[180,554,4.7,0],[159,575,2.5,3],[348,392,2.9,2],[360,383,4.8,2],[290,433,3.4,3],[297,424,2.1,0],[331,399,4.0,2],[311,412,3.8,2],[289,426,4.6,3],[210,495,4.3,3],[91,637,4.8,1],[240,452,4.5,3],[325,388,1.8,1],[152,529,3.6,2],[367,363,4.2,0],[152,523,3.7,0],[362,365,4.5,0],[322,386,4.7,0],[315,389,4.4,3],[162,504,4.1,2],[83,598,4.7,0],[313,384,4.2,0],[98,559,4.3,2],[309,380,3.0,0],[378,348,4.8,2],[238,419,3.8,0],[285,390,3.8,1],[200,445,3.7,0],[201,444,4.3,0],[414,334,4.6,0],[200,443,3.9,0],[388,343,4.5,3],[198,444,4.2,0],[197,442,2.9,0],[196,441,3.6,0],[230,411,2.9,0],[57,558,4.8,2],[267,386,2.9,0],[246,395,4.0,0],[128,472,3.5,0],[91,498,3.9,0],[174,430,4.4,2],[313,357,4.3,0],[300,360,4.0,0],[301,354,4.1,2],[262,369,4.7,2],[93,468,4.3,0],[310,348,4.6,0],[126,434,3.6,2],[134,423,3.8,2],[133,421,4.8,1],[159,404,4.2,1],[134,418,4.3,0],[162,401,4.3,1],[120,425,4.5,1],[115,428,4.7,2],[139,409,3.5,2],[120,420,3.8,2],[120,421,3.4,1],[120,417,4.8,1],[109,417,4.7,1],[258,346,4.2,3],[117,408,0.8,3],[79,433,4.2,1],[91,420,4.3,1],[111,405,4.7,1],[152,379,4.3,0],[386,310,4.3,0],[55,414,4.4,0],[228,336,4.8,3],[89,391,4.7,3],[321,313,4.5,0],[60,402,4.7,0],[205,336,2.7,3],[81,387,4.1,3],[356,306,4.0,2],[266,316,3.0,1],[250,319,3.8,3],[130,352,4.6,1],[87,367,4.7,0],[250,314,3.2,0],[277,300,0.1,2],[200,309,4.5,3],[242,301,4.7,2],[167,304,1.6,0],[189,290,4.8,0],[93,311,4.4,3],[110,296,3.0,0],[234,265,4.5,2],[221,263,4.7,3],[234,262,4.0,2],[154,262,4.6,0],[326,263,3.7,2],[271,255,1.9,0],[277,255,4.3,3],[221,252,2.6,0],[408,273,4.8,0],[167,226,4.3,2],[355,254,4.5,0],[264,207,4.8,3],[449,278,4.5,3],[210,172,3.6,0],[363,227,4.3,2],[327,175,4.6,0],[340,95,4.2,3],[419,184,3.4,2],[436,198,4.6,3],[399,97,3.1,1],[457,209,4.8,3],[401,89,3.6,0],[460,205,4.8,1],[420,115,4.5,1],[452,185,4.7,1],[491,275,4.3,3],[465,178,3.7,1],[476,215,4.6,2],[445,106,3.2,1],[448,108,4.5,0],[473,150,3.8,1],[468,118,4.6,0],[535,134,2.4,0],[529,168,1.8,2],[564,53,3.0,3],[533,215,3.8,3],[599,94,3.7,2],[587,134,2.4,0],[593,164,3.3,0],[621,140,4.8,2],[680,93,4.3,2],[559,232,3.9,0],[623,180,1.8,0],[720,103,2.9,0],[723,139,4.7,1],[644,197,2.3,0],[644,197,4.0,0],[645,198,4.0,1],[682,186,4.7,1],[653,209,4.7,3],[686,199,1.9,0],[786,167,4.7,3],[607,244,4.7,3],[612,250,3.6,0],[682,229,4.5,1],[685,231,4.8,1],[716,222,4.2,0],[684,240,4.0,2],[827,225,3.6,3],[562,285,4.2,3],[771,230,3.0,1],[832,229,4.5,1],[852,247,2.7,2],[572,289,2.1,3],[614,281,4.6,3],[759,269,3.5,2],[850,279,4.5,3],[715,272,4.8,2],[804,290,3.5,2],[776,298,4.3,1],[586,297,3.0,0],[652,293,3.3,3],[829,312,3.7,1],[812,316,4.1,0],[842,326,2.2,0],[886,352,4.5,0],[841,338,3.8,0],[911,372,3.7,0],[891,368,4.1,3],[839,348,4.6,2],[871,364,4.8,3],[558,308,4.3,0],[741,325,4.6,2],[902,388,3.9,1],[830,358,4.2,3],[835,363,2.0,0],[719,330,4.8,0],[654,318,4.0,2],[770,352,4.8,3],[724,338,4.3,0],[714,346,3.9,0],[860,413,3.8,1],[886,436,4.6,0],[636,330,2.7,2],[840,416,2.8,2],[949,500,3.8,0],[729,366,4.2,0],[780,398,2.8,2],[742,382,3.5,2],[877,490,4.4,0],[877,498,3.2,3],[538,321,4.2,2],[771,420,3.9,0],[610,347,3.2,0],[835,496,3.5,3],[788,455,3.1,0],[899,571,4.7,3],[736,417,3.2,3],[732,418,4.7,0],[729,423,4.5,0],[904,609,4.5,1],[866,557,4.3,3],[770,466,4.4,3],[662,387,2.8,2],[821,524,2.1,1],[898,638,4.6,0],[910,673,4.3,0],[684,410,3.8,0],[592,353,4.8,1],[842,571,2.8,3],[751,474,3.4,2],[844,585,3.8,0],[577,348,4.6,1],[636,389,3.8,3],[708,448,3.9,3],[871,667,3.3,2],[736,477,3.7,2],[655,405,2.2,3],[732,475,4.4,1],[848,631,4.6,1],[822,587,4.6,0],[779,529,4.7,2],[826,595,4.0,0],[830,605,4.5,0],[821,601,4.0,2],[798,572,4.6,2],[795,568,3.7,0],[730,487,3.8,0],[756,519,4.4,0],[516,321,4.4,0],[816,643,3.3,2],[696,469,4.3,3],[830,680,4.7,2],[739,526,3.8,3],[573,362,4.2,0],[568,358,3.6,2],[836,720,4.7,0],[811,684,3.9,3],[620,407,4.8,2],[675,470,0.0,0],[802,693,4.7,1],[673,479,4.4,0],[721,546,4.2,1],[785,671,4.2,2],[726,557,4.4,1],[682,498,3.5,0],[818,816,2.0,0],[604,408,4.7,2],[706,543,4.6,2],[668,487,4.3,3],[751,628,4.6,1],[804,779,3.5,3],[648,462,4.0,3],[721,579,4.0,3],[676,505,3.2,0],[767,685,4.0,3],[794,787,3.8,2],[800,831,3.3,3],[717,588,3.0,0],[758,682,3.4,0],[785,784,2.9,1],[648,489,4.4,0],[688,561,4.8,0],[572,388,3.1,2],[649,494,4.4,2],[610,438,3.8,2],[760,767,3.9,1],[757,755,4.6,0],[554,370,4.5,3],[575,397,4.6,0],[717,650,3.4,1],[721,664,4.7,1],[669,553,4.4,3],[660,541,3.1,3],[607,449,3.8,1],[645,515,4.7,0],[698,633,4.5,3],[747,820,4.6,0],[711,678,4.4,0],[560,386,4.7,2],[607,457,4.5,1],[648,536,4.7,2],[671,587,4.4,2],[671,590,4.4,2],[678,623,2.7,3],[612,479,2.9,0],[663,588,3.8,3],[676,633,0.8,1],[633,529,4.2,3],[686,672,3.9,1],[554,388,3.8,2],[647,567,4.6,0],[672,637,4.7,2],[719,835,4.7,2],[674,647,3.7,2],[718,841,4.5,3],[624,523,3.9,2],[649,588,3.5,3],[710,846,4.6,3],[633,554,4.6,0],[554,400,4.5,3],[665,688,3.2,0],[590,483,3.8,3],[623,568,4.8,0],[573,445,4.3,0],[619,559,4.5,3],[671,754,4.2,2],[530,364,4.4,0],[587,480,4.0,3],[671,754,3.6,2],[667,756,4.8,0],[669,768,3.1,2],[595,511,2.2,2],[606,544,4.4,3],[661,788,4.8,1],[603,553,4.0,1],[553,424,4.2,1],[624,637,4.0,0],[593,534,4.6,3],[618,622,4.7,0],[615,623,3.6,1],[631,698,4.3,2],[611,618,3.8,0],[574,496,1.2,0],[608,623,4.4,1],[641,838,4.1,1],[588,556,4.2,2],[604,619,4.3,3],[584,543,2.5,2],[627,744,3.8,0],[623,720,4.4,3],[554,448,4.5,2],[548,431,3.4,2],[580,533,4.5,0],[634,849,4.1,3],[620,742,4.7,0],[587,573,4.6,2],[566,502,4.8,0],[567,516,3.9,0],[622,887,4.7,2],[558,491,4.7,0],[608,791,4.1,0],[558,506,3.7,3],[610,839,4.5,3],[553,492,4.5,3],[599,758,4.5,2],[583,651,4.7,1],[564,564,3.2,2],[578,652,4.5,1],[556,532,3.7,1],[580,675,3.9,2],[597,888,4.7,0],[553,527,4.2,0],[556,546,4.4,0],[532,433,2.4,1],[585,791,4.3,2],[564,610,4.1,3],[581,824,3.7,2],[578,821,4.5,2],[553,594,4.6,3],[567,730,2.9,2],[520,401,3.2,0],[536,504,4.0,2],[565,808,4.7,0],[560,743,4.7,1],[560,791,3.7,1],[523,437,4.7,0],[557,804,4.7,2],[527,482,4.7,0],[558,896,4.3,0],[545,657,2.4,3],[537,575,4.7,1],[542,624,4.3,2],[538,588,4.1,1],[522,451,4.1,3],[515,399,4.6,3],[550,789,2.9,1],[520,442,4.3,0],[525,490,4.2,0],[545,928,3.0,0],[526,716,4.7,0],[527,944,4.5,3],[522,707,3.0,2],[509,428,4.3,0],[524,777,4.3,0],[516,591,3.8,1],[523,896,4.5,0],[516,676,3.5,0],[512,558,4.3,1],[507,455,3.4,3],[505,395,4.8,2],[508,531,4.5,3],[505,460,4.2,1],[507,539,4.1,3],[509,745,4.2,2],[503,712,3.8,0],[502,503,4.6,0],[500,480,4.4,2],[499,699,4.7,0],[500,491,4.6,0],[496,683,4.8,2],[494,706,4.6,1],[494,706,4.4,1],[498,454,3.8,1],[496,498,4.4,3],[489,892,4.3,0],[495,517,4.5,0],[496,488,3.8,0],[486,706,4.0,0],[492,482,4.6,1],[476,856,4.2,0],[488,512,4.5,3],[481,654,3.4,0],[484,574,4.8,0],[473,805,4.7,3],[483,570,2.9,2],[475,648,4.2,1],[478,598,4.0,2],[466,775,4.0,3],[475,593,3.5,2],[489,421,3.5,2],[458,895,4.5,0],[463,743,3.7,3],[497,348,4.7,3],[458,788,3.3,0],[453,892,4.2,2],[451,872,1.2,0],[497,342,4.7,3],[472,518,3.6,0],[453,685,4.5,0],[463,577,2.4,3],[474,487,4.7,2],[456,633,2.5,0],[439,834,4.5,2],[452,659,4.5,3],[459,588,4.8,2],[436,818,3.7,3],[435,826,4.7,2],[488,381,4.4,2],[468,488,4.5,1],[436,733,4.2,3],[432,749,4.2,2],[437,686,3.7,2],[430,749,4.4,0],[419,891,4.4,3],[479,411,4.8,2],[445,594,4.6,1],[418,810,4.0,2],[440,594,4.4,2],[413,813,4.4,3],[426,670,4.3,3],[429,640,4.5,2],[396,929,4.4,0],[403,814,4.7,0],[448,497,3.8,2],[445,510,4.3,0],[411,672,4.1,2],[483,370,3.2,3],[444,505,4.1,0],[406,690,4.5,1],[393,775,4.5,0],[376,858,4.6,0],[451,450,4.5,2],[410,580,4.7,3],[440,474,4.8,3],[390,661,4.0,1],[374,725,4.4,3],[362,788,4.5,0]],"lines":{"Cassiopeia":[[[445.3,440.6],[424.6,443.4],[425.5,423.4],[411.5,416.3],[410.3,395.1]]],"Cygnus":[[[573.6,496.0],[594.8,510.9],[660.2,540.6]]],"Lyra":[[[675.4,470.1],[673.4,478.9],[681.5,497.8],[676.2,505.4],[668.2,487.0],[673.4,478.9]]],"Aquila":[[[678.0,623.2],[675.8,633.3],[674.5,646.9]]],"Pegasus":[[[404.6,561.2],[463.2,577.3],[456.5,632.8],[382.9,619.6],[404.6,561.2]],[[456.5,632.8],[480.7,654.2],[516.2,675.7],[545.0,657.0]]],"Andromeda":[[[404.6,561.2],[379.5,544.2],[363.0,513.2],[340.7,461.6]]],"Ursa Major":[[[686.4,199.4],[644.3,197.0],[622.8,180.4],[592.9,163.6],[529.1,167.8],[534.7,133.9],[587.3,134.5],[592.9,163.6]]],"Ursa Minor":[[[497.2,317.7],[515.6,320.9],[537.6,320.6],[558.1,308.3],[572.4,289.2],[586.2,297.2],[558.1,308.3],[558.1,308.3]]],"Perseus":[[[348.0,391.7],[325.4,388.5],[309.1,380.0],[266.8,385.7]],[[325.4,388.5],[296.6,424.4]]],"Auriga":[[[276.6,300.0],[270.6,255.1],[221.0,251.5],[166.8,303.5],[205.4,336.4],[276.6,300.0]]],"Cepheus":[[[531.5,433.0],[519.8,400.9],[482.7,369.7],[489.4,421.0],[507.4,454.8],[531.5,433.0]],[[531.5,433.0],[489.4,421.0]]]},"labels":{"Cassiopeia":[423,424],"Cygnus":[610,516],"Lyra":[675,486],"Aquila":[676,634],"Pegasus":[457,619],"Andromeda":[372,520],"Ursa Major":[599,168],"Ursa Minor":[548,309],"Perseus":[312,393],"Auriga":[236,291],"Cepheus":[510,421]},"moon":[535.1,784.6,86],"planets":{"Saturn":[387.1,713.2]},"mw":[[953,805],[912,769],[876,736],[842,708],[810,682],[781,658],[754,636],[728,616],[703,598],[679,580],[656,564],[634,548],[612,532],[591,518],[570,504],[549,490],[528,476],[507,463],[486,450],[465,436],[443,423],[421,410],[398,397],[374,383],[350,369],[324,355],[296,340],[267,324],[236,308],[202,292],[165,274],[124,255],[79,235],null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"Vega":[675,470],"Altair":[676,633]};
+    const SKY_LABEL_POS = { Lyra: [760, 455], Aquila: [770, 655] };
+    // Day 16 capsules: text, or null for a blank capsule Nancy fills in herself.
+    const CAPSULES = [
+      "Walk under the cherry blossoms in Kyoto",
+      "Swim with sea turtles in Costa Rica",
+      null,
+      "Learn to dance salsa together",
+      "A road trip with no plan at all",
+      null,
+      "Go stargazing far away from any city",
+      "Adopt a pet together",
+      null,
+    ];
+    const CAP_KEY = "advent2026-capsules", MISSION_KEY = "advent2026-missions";
+    const MISSIONS = [
+      "Listen to a radio station from Graz",
+      "Find a station from Costa Rica",
+      "Find a station playing a song you know",
+      "Find a window with a cat 🐈 and send me a screenshot",
+      "Find a window looking out at the sea",
+      "Find the view you would most love to live with",
+    ];
+    const store = {
+      get(k, d) { if (SIMULATE_DAY) return d; try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } },
+      set(k, v) { if (SIMULATE_DAY) return; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+    };
+    let stopDayAudio = null;
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+    Object.assign(doorContent, {
+      15: {
+        title: "Day 15 – Under This Sky",
+        emoji: "🌌",
+        html: `<div class="day">
+          <h3>Zürich, October 3, 2025</h3>
+          <p>This is exactly how the sky over Zürich looked on the night we became us. Every star is where it really was.</p>
+          <div class="sky-wrap"><svg class="sky" id="sky" viewBox="0 0 1000 1000" tabindex="0" role="img" aria-label="The night sky over Zürich on October 3, 2025. Tap to connect the stars."></svg></div>
+          <p class="pc-hint" id="skyHint">Tap the sky to connect the stars ✨</p>
+          <div id="skyEnd" hidden>
+            <p class="sky-line">Under this sky, we became us.</p>
+            <p class="pc-hint" id="skyPsst">Psst… tap the two pink stars.</p>
+          </div>
+          <div class="sky-note" hidden><div class="ow-card"><p>See the two pink stars? Vega and Altair. In Japan they are Orihime and Hikoboshi, two lovers kept apart by the Milky Way, who cross it to meet once a year.</p><p>We cross a whole ocean, and much more than once a year.</p><p class="ow-sign">♡ Patricio</p></div></div>
+          ${reason(39, "I love the real effort you put into us")}
+        </div>`,
+        init(root) {
+          const svg = root.querySelector("#sky"), S = SKY_ZRH;
+          const COLS = ["#cfe0ff", "#ffffff", "#fff2cf", "#ffcf9e"];
+          let seed = 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+          const mwPts = []; let cur = [];
+          S.mw.forEach((p) => { if (p) cur.push(p); else if (cur.length) { mwPts.push(cur); cur = []; } }); if (cur.length) mwPts.push(cur);
+          const mwPath = mwPts.map((pts) => "M" + pts.map((p) => p.join(" ")).join(" L")).join(" ");
+          const stars = S.stars.map(([x, y, m, c]) => {
+            const r = Math.max(1.6, (5.3 - m) * 1.45).toFixed(1);
+            const tw = rnd() < 0.3 ? ` class="tw" style="animation-delay:${(rnd() * 3).toFixed(1)}s"` : "";
+            return `<circle cx="${x}" cy="${y}" r="${r}" fill="${COLS[c]}"${tw}/>`;
+          }).join("");
+          const cls = Object.entries(S.lines).map(([name, segs]) => {
+            const [lx, ly] = SKY_LABEL_POS[name] || S.labels[name];
+            return `<g class="cl">${segs.map((s) => `<path pathLength="1" d="M${s.map((p) => p.join(" ")).join(" L")}"/>`).join("")}<text x="${lx}" y="${ly + 34}">${name}</text></g>`;
+          }).join("");
+          let moon = "";
+          if (S.moon) {
+            const [cx, cy, ph] = S.moon, r = 24, rx = r * Math.abs(2 * ph / 100 - 1);
+            moon = `<circle cx="${cx}" cy="${cy}" r="${r + 14}" fill="#fff6dc" opacity=".12"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff6dc"/>
+              <path d="M${cx} ${cy - r} A${r} ${r} 0 0 0 ${cx} ${cy + r} A${rx} ${r} 0 0 1 ${cx} ${cy - r}Z" fill="#0b1230" opacity=".88"/>
+              <text class="lbl" x="${cx + 34}" y="${cy + 6}">Moon</text>`;
+          }
+          const planets = Object.entries(S.planets).map(([n, [x, y]]) => `<circle cx="${x}" cy="${y}" r="5" fill="#ffe7a8"/><text class="lbl" x="${x + 12}" y="${y + 6}">${n}</text>`).join("");
+          const lover = ([x, y]) => `<circle class="halo" cx="${x}" cy="${y}" r="20"/><circle cx="${x}" cy="${y}" r="34" fill="transparent"/>`;
+          svg.innerHTML = `<defs>
+              <radialGradient id="skyBg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#1c2757"/><stop offset=".75" stop-color="#0d1435"/><stop offset="1" stop-color="#060a1d"/></radialGradient>
+              <clipPath id="skyClip"><circle cx="500" cy="500" r="470"/></clipPath>
+              <filter id="skyBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="28"/></filter>
+            </defs>
+            <rect width="1000" height="1000" fill="#060a1d"/>
+            <g clip-path="url(#skyClip)">
+              <circle cx="500" cy="500" r="470" fill="url(#skyBg)"/>
+              <path d="${mwPath}" fill="none" stroke="#c9d6ff" stroke-width="150" stroke-linecap="round" opacity=".09" filter="url(#skyBlur)"/>
+              <path d="${mwPath}" fill="none" stroke="#e4ebff" stroke-width="60" stroke-linecap="round" opacity=".08" filter="url(#skyBlur)"/>
+              ${cls}${stars}${moon}${planets}
+              <g class="lovers">${lover(S.Vega)}${lover(S.Altair)}</g>
+              <line class="shoot" x1="880" y1="230" x2="940" y2="193"/>
+            </g>
+            <circle cx="500" cy="500" r="470" fill="none" stroke="rgba(244,201,93,.45)" stroke-width="3"/>
+            <text class="dir" x="500" y="14">N</text><text class="dir" x="500" y="988">S</text><text class="dir" x="13" y="500">E</text><text class="dir" x="987" y="500">W</text>`;
+          const groups = [...svg.querySelectorAll(".cl")], hint = root.querySelector("#skyHint");
+          let started = false;
+          const start = () => {
+            if (started) return; started = true;
+            hint.textContent = "Connecting the stars…";
+            groups.forEach((g, i) => setTimeout(() => g.classList.add("on"), i * 600));
+            setTimeout(() => {
+              svg.classList.add("done"); hint.hidden = true;
+              root.querySelector("#skyEnd").hidden = false;
+            }, groups.length * 600 + 1000);
+          };
+          svg.addEventListener("click", (e) => {
+            if (e.target.closest(".lovers") && svg.classList.contains("done")) {
+              root.querySelector(".sky-note").hidden = false; root.querySelector("#skyPsst").hidden = true;
+              root.querySelector(".sky-note").scrollIntoView({ behavior: "smooth", block: "nearest" });
+              return;
+            }
+            start();
+          });
+          svg.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); start(); } };
+        },
+      },
+      16: {
+        title: "Day 16 – Our Bucket List",
+        emoji: "🪣",
+        html: `<div class="day">
+          <h3>The bucket list machine</h3>
+          <p>Every coin gets you a capsule with something I want to do with you one day. Some capsules are empty: those are yours to fill.</p>
+          <div class="gacha-wrap">
+            <div class="gacha">
+              <div class="coins" id="coins"></div>
+              <svg viewBox="0 0 200 300" aria-hidden="true">
+                <defs>
+                  <clipPath id="gDome"><circle cx="100" cy="92" r="76"/></clipPath>
+                  <linearGradient id="gRed" x1="0" x2="1"><stop offset="0" stop-color="#e63946"/><stop offset="1" stop-color="#9d0f1a"/></linearGradient>
+                </defs>
+                <rect x="82" y="6" width="36" height="12" rx="4" fill="url(#gRed)"/>
+                <g class="dome">
+                  <circle cx="100" cy="92" r="76" fill="rgba(200,230,255,.14)"/>
+                  <g clip-path="url(#gDome)" class="balls"></g>
+                  <circle cx="100" cy="92" r="76" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2"/>
+                  <path d="M52 50 A58 58 0 0 1 96 28" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".45"/>
+                </g>
+                <path d="M40 164 H160 L166 286 Q166 294 158 294 H42 Q34 294 34 286Z" fill="url(#gRed)"/>
+                <rect x="30" y="158" width="140" height="12" rx="5" fill="#7a0c12"/>
+                <rect x="122" y="186" width="28" height="36" rx="5" fill="#f4c95d"/><rect x="134" y="192" width="4" height="22" rx="2" fill="#5b3a1e"/>
+                <text x="136" y="234" text-anchor="middle" font-size="8" font-weight="700" fill="#ffd6d9" font-family="system-ui">1 COIN</text>
+                <g class="slotcoin"></g>
+                <g class="crank" role="button" tabindex="0" aria-label="Turn the crank">
+                  <circle cx="74" cy="206" r="22" fill="#f4c95d" stroke="#a87a22" stroke-width="2"/>
+                  <rect x="70" y="188" width="8" height="36" rx="4" fill="#fffaf0"/>
+                  <circle class="knob" cx="74" cy="188" r="7" fill="#fff" stroke="#a87a22" stroke-width="1.5"/>
+                </g>
+                <rect x="66" y="244" width="68" height="40" rx="10" fill="#3a0a0d"/>
+                <g class="chute"></g>
+              </svg>
+              <p class="pc-hint" id="gHint"></p>
+            </div>
+            <div class="bucket">
+              <svg viewBox="0 0 120 100" aria-hidden="true"><path d="M20 30 Q60 -10 100 30" fill="none" stroke="#c9a56a" stroke-width="3"/><path d="M14 30 H106 L96 92 Q95 96 90 96 H30 Q25 96 24 92Z" fill="#6c8ebf"/><ellipse cx="60" cy="30" rx="46" ry="7" fill="#4a6a9a"/><rect x="18" y="50" width="84" height="6" fill="#5a7cae"/></svg>
+              <div class="count" id="bCount"></div>
+              <ol id="bList"></ol>
+            </div>
+          </div>
+          <div id="capPaper"></div>
+          ${reason(40, "I love how you do nice things for me without being asked")}
+        </div>`,
+        init(root) {
+          const svg = root.querySelector(".gacha svg"), coins = root.querySelector("#coins"), hint = root.querySelector("#gHint");
+          const crank = svg.querySelector(".crank"), chute = svg.querySelector(".chute"), paper = root.querySelector("#capPaper");
+          const list = root.querySelector("#bList"), count = root.querySelector("#bCount");
+          const PAL = [["#ff8fa3", "#ffd1dc"], ["#f4c95d", "#fff1b8"], ["#6fd08c", "#d7f5df"], ["#7fb2ff", "#dceaff"], ["#c49bff", "#eadcff"]];
+          const capsule = (x, y, r, i, rot = 0) => { const [a, b] = PAL[i % PAL.length]; return `<g transform="rotate(${rot} ${x} ${y})"><path d="M${x - r} ${y} A${r} ${r} 0 0 1 ${x + r} ${y}Z" fill="${a}"/><path d="M${x - r} ${y} A${r} ${r} 0 0 0 ${x + r} ${y}Z" fill="${b}"/><line x1="${x - r}" y1="${y}" x2="${x + r}" y2="${y}" stroke="rgba(0,0,0,.25)" stroke-width="1"/></g>`; };
+          const saved = store.get(CAP_KEY, { list: [], hers: [] });
+          let idx = Math.min(saved.list.length, CAPSULES.length), stage = "coin";
+          const renderBalls = () => {
+            let s = 11, h = "";
+            const left = Math.round((CAPSULES.length - idx) * 1.6);
+            for (let i = 0; i < left; i++) { s = (s * 16807) % 2147483647; const x = 40 + (s % 120); s = (s * 16807) % 2147483647; const y = 168 - 15 - (i % 4) * 22 - (s % 10); h += capsule(x, y, 15, i, s % 180); }
+            svg.querySelector(".balls").innerHTML = h;
+          };
+          const renderList = () => {
+            list.innerHTML = saved.list.map((t, i) => `<li class="${saved.hers.includes(i) ? "hers" : ""}">${esc(t)}</li>`).join("");
+            count.textContent = saved.list.length ? `${saved.list.length} of ${CAPSULES.length} in our bucket` : "Our bucket is still empty";
+          };
+          const renderCoins = () => { coins.innerHTML = CAPSULES.map((_, i) => `<button class="coin-btn" type="button" aria-label="Insert a coin"${i < idx ? " hidden" : ""}>♡</button>`).join(""); };
+          const finish = () => {
+            hint.textContent = "The machine is empty, the bucket is full!";
+            const text = "Our bucket list 🪣\n" + saved.list.map((t, i) => `${i + 1}. ${t}`).join("\n");
+            paper.innerHTML = `<div class="cap-paper" style="max-width:460px"><div class="ow-card"><p>Our bucket list is full! Let's start ticking things off, together. ♡</p><p class="ow-sign">♡ Patricio</p></div></div>
+              <a class="btn" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">Send our list to Patricio 💬</a>`;
+          };
+          const ready = () => {
+            stage = "coin"; crank.classList.remove("ready"); chute.innerHTML = "";
+            if (idx >= CAPSULES.length) return finish();
+            hint.textContent = `Capsule ${idx + 1} of ${CAPSULES.length}: tap a coin`;
+          };
+          coins.addEventListener("click", (e) => {
+            const b = e.target.closest(".coin-btn"); if (!b || stage !== "coin") return;
+            b.hidden = true; stage = "crank"; paper.innerHTML = "";
+            svg.querySelector(".slotcoin").innerHTML = `<g class="coinfly"><circle cx="136" cy="203" r="9" fill="#e0b045" stroke="#a87a22"/></g>`;
+            setTimeout(() => { crank.classList.add("ready"); hint.textContent = "Now turn the crank"; }, 600);
+          });
+          const turn = () => {
+            if (stage !== "crank") return; stage = "turning"; crank.classList.remove("ready");
+            crank.classList.remove("spin"); void crank.getBBox(); crank.classList.add("spin");
+            svg.querySelector(".dome").classList.add("shake");
+            setTimeout(() => {
+              svg.querySelector(".dome").classList.remove("shake"); crank.classList.remove("spin");
+              chute.innerHTML = `<g class="out" role="button" tabindex="0" aria-label="Open the capsule">${capsule(100, 264, 15, idx, -25)}<circle class="tap" cx="100" cy="264" r="20" fill="none" stroke="#fff" stroke-width="1.5"/></g>`;
+              stage = "capsule"; hint.textContent = "Tap the capsule to open it";
+            }, 1000);
+          };
+          crank.addEventListener("click", turn);
+          crank.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); turn(); } });
+          const add = (t, hers) => {
+            saved.list.push(t); if (hers) saved.hers.push(saved.list.length - 1);
+            store.set(CAP_KEY, saved); idx++; renderBalls(); renderList(); paper.innerHTML = ""; ready();
+          };
+          const open = () => {
+            if (stage !== "capsule") return; stage = "paper"; chute.innerHTML = "";
+            const item = CAPSULES[idx];
+            if (item) {
+              paper.innerHTML = `<div class="cap-paper"><div class="ow-card"><p>${esc(item)}</p></div></div><button class="btn" type="button" id="capAdd">Into the bucket 🪣</button>`;
+              paper.querySelector("#capAdd").onclick = () => add(item, false);
+            } else {
+              paper.innerHTML = `<div class="cap-paper"><div class="ow-card"><p>This one is empty… it's yours! What do you want us to do one day?</p><input id="capIn" maxlength="90" placeholder="write it here" autocomplete="off"></div></div><button class="btn" type="button" id="capAdd">Into the bucket 🪣</button>`;
+              const inp = paper.querySelector("#capIn"), go = () => { const v = inp.value.trim(); if (v) add(v, true); else inp.focus(); };
+              paper.querySelector("#capAdd").onclick = go; inp.onkeydown = (e) => { if (e.key === "Enter") go(); };
+              inp.focus();
+            }
+            hint.textContent = "";
+          };
+          chute.addEventListener("click", open);
+          chute.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+          renderBalls(); renderList(); renderCoins(); ready();
+        },
+      },
+      17: {
+        title: "Day 17 – Travel Without a Plane",
+        emoji: "📻",
+        html: `<div class="day">
+          <h3>Travel without a plane</h3>
+          <p>Today we go on a little trip around the world, no passport needed.</p>
+          <div class="trip">
+            <div class="trip-card">
+              <svg class="radio" viewBox="0 0 120 96" aria-hidden="true">
+                <line x1="78" y1="22" x2="100" y2="2" stroke="#c9a56a" stroke-width="2.5" stroke-linecap="round"/><circle cx="100" cy="2" r="3" fill="#f4c95d"/>
+                <path class="wave" d="M104 2 a8 8 0 0 1 0 12" fill="none" stroke="#f4c95d" stroke-width="2"/><path class="wave w2" d="M108 -2 a14 14 0 0 1 0 20" fill="none" stroke="#f4c95d" stroke-width="2"/><path class="wave w3" d="M112 -6 a20 20 0 0 1 0 28" fill="none" stroke="#f4c95d" stroke-width="2"/>
+                <rect x="8" y="22" width="104" height="70" rx="12" fill="#a4161a"/><rect x="16" y="30" width="54" height="54" rx="27" fill="#5b0e12"/>
+                ${[0, 1, 2, 3, 4].map((i) => `<line x1="22" y1="${40 + i * 8}" x2="64" y2="${40 + i * 8}" stroke="#8a1a20" stroke-width="3"/>`).join("")}
+                <rect x="76" y="32" width="30" height="16" rx="3" fill="#fff1b8"/><line class="needle" x1="91" y1="33" x2="91" y2="47" stroke="#a4161a" stroke-width="2"/>
+                <circle cx="84" cy="68" r="7" fill="#f4c95d"/><circle cx="100" cy="68" r="7" fill="#f4c95d"/>
+              </svg>
+              <h4>Radio Garden</h4>
+              <p>Spin the globe and listen to live radio from anywhere. Start in Graz (just search for it), then hop to a station near you.</p>
+              <a class="btn" href="https://radio.garden/" target="_blank" rel="noopener">Tune in 📻</a>
+            </div>
+            <div class="trip-card">
+              <svg class="win" viewBox="0 0 120 96" aria-hidden="true">
+                <rect x="20" y="6" width="80" height="80" rx="4" fill="#8ec5ff"/>
+                <circle cx="78" cy="30" r="9" fill="#ffe08a"/>
+                <path d="M20 66 Q40 48 60 62 Q80 46 100 60 V86 H20Z" fill="#5cb85c"/><path d="M20 76 Q60 64 100 74 V86 H20Z" fill="#3f9a4a"/>
+                <rect x="58" y="6" width="4" height="80" fill="#fffaf0"/><rect x="20" y="44" width="80" height="4" fill="#fffaf0"/>
+                <rect x="16" y="2" width="88" height="88" rx="6" fill="none" stroke="#fffaf0" stroke-width="6"/>
+                <path class="curtain l" d="M14 0 H44 Q36 40 46 92 H14Z" fill="#ff8fa3" opacity=".92"/><path class="curtain r" d="M106 0 H76 Q84 40 74 92 H106Z" fill="#ff8fa3" opacity=".92"/>
+                <rect x="10" y="88" width="100" height="7" rx="3" fill="#c9a56a"/>
+              </svg>
+              <h4>WindowSwap</h4>
+              <p>Look out of a stranger's window, somewhere in the world. Every click opens a new one.</p>
+              <a class="btn" href="https://www.window-swap.com/" target="_blank" rel="noopener">Open a window 🪟</a>
+            </div>
+          </div>
+          <p><b>Little missions for today:</b></p>
+          <ul class="missions" id="missions"></ul>
+          ${reason(41, "I love how kind you are to everyone")}
+        </div>`,
+        init(root) {
+          const ul = root.querySelector("#missions"), done = store.get(MISSION_KEY, []);
+          ul.innerHTML = MISSIONS.map((m, i) => `<li><label><input type="checkbox" data-i="${i}"${done.includes(i) ? " checked" : ""}><span>${esc(m)}</span></label></li>`).join("");
+          ul.onchange = () => store.set(MISSION_KEY, [...ul.querySelectorAll("input:checked")].map((c) => +c.dataset.i));
+        },
+      },
+      18: {
+        title: "Day 18 – Make a Wish",
+        emoji: "🌬️",
+        html: `<div class="day">
+          <h3>Make a wish</h3>
+          <div class="dl-step" data-s="wish">
+            <p>Close your eyes, think of a wish, and write it down if you like. It stays secret: nobody will ever read it, not even me.</p>
+            <textarea class="dl-wish" id="dlWish" maxlength="200" placeholder="My wish…"></textarea>
+            <div><button class="btn" type="button" id="dlReady">My wish is ready 🌬️</button></div>
+          </div>
+          <div class="dl-step" data-s="blow" hidden>
+            <p id="dlHint">Now blow! Press and hold the dandelion to blow the seeds away.</p>
+            <button class="btn ghost" type="button" id="dlMic">🎤 Or blow into your microphone</button>
+            <div class="dl-meter"><i></i></div>
+          </div>
+          <div class="dl-stage" id="dl" tabindex="0" aria-label="Dandelion. Press and hold to blow.">
+            <svg viewBox="0 0 200 260" aria-hidden="true">
+              <path d="M100 250 C96 210 106 170 100 112" fill="none" stroke="#6fbf73" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M98 250 C80 236 66 236 52 222 C70 224 84 232 98 244Z" fill="#5cb85c"/><path d="M102 250 C120 238 134 240 150 226 C130 226 116 234 102 244Z" fill="#4fa957"/>
+              <g class="head"><g class="seeds"></g><circle cx="100" cy="104" r="7" fill="#c9b27a"/></g>
+            </svg>
+          </div>
+          <div id="dlAway"></div>
+          <div class="dl-step" data-s="end" hidden>
+            <div class="ow-card"><p>My wish flew with yours: tomorrow, the longest hug of our lives. And after that, no more goodbyes on the calendar.</p><p class="ow-sign">♡ Patricio</p></div>
+          </div>
+          ${reason(42, "I love how you trust me")}
+        </div>`,
+        init(root) {
+          const st = root.querySelector("#dl"), g = st.querySelector(".seeds"), step = (n) => root.querySelectorAll(".dl-step").forEach((s) => (s.hidden = s.dataset.s !== n));
+          const meter = root.querySelector(".dl-meter i"), hint = root.querySelector("#dlHint");
+          const N = 56, seeds = [];
+          let s = 5; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+          let h = "";
+          for (let i = 0; i < N; i++) {
+            const a = (i / N) * 360 + rnd() * 6, len = 30 + rnd() * 10, tip = 104 - len;
+            const tuft = [-60, -35, -12, 12, 35, 60].map((d) => { const r = (d * Math.PI) / 180; return `<line x1="100" y1="${tip}" x2="${(100 + Math.sin(r) * 9).toFixed(1)}" y2="${(tip - Math.cos(r) * 9).toFixed(1)}"/>`; }).join("");
+            h += `<g class="seed"><g transform="rotate(${a.toFixed(1)} 100 104)" stroke="rgba(255,255,255,.85)" stroke-width=".8"><line x1="100" y1="103" x2="100" y2="${tip}" stroke-width=".6"/>${tuft}<circle cx="100" cy="102" r="1.3" fill="#a08a55" stroke="none"/></g></g>`;
+          }
+          g.innerHTML = h; g.querySelectorAll(".seed").forEach((el) => seeds.push(el));
+          seeds.sort(() => rnd() - 0.5);
+          let phase = "wish", power = 0, released = 0, holding = false, last = 0, mic = null, wishText = "";
+          root.querySelector("#dlReady").onclick = () => { wishText = root.querySelector("#dlWish").value.trim(); phase = "blow"; step("blow"); st.focus(); };
+          const release = () => {
+            const want = Math.min(N, Math.floor(power * N));
+            while (released < want) {
+              const el = seeds[released++], dx = 160 + rnd() * 260, dy = -90 - rnd() * 220;
+              requestAnimationFrame(() => { el.style.transform = `translate(${dx}px, ${dy}px) rotate(${(rnd() * 120 - 40).toFixed(0)}deg)`; el.classList.add("gone"); });
+            }
+            meter.style.width = Math.min(100, power * 100) + "%";
+            if (released === 1 && wishText) root.querySelector("#dlAway").innerHTML = `<p class="dl-fly">${esc(wishText)}</p>`;
+            if (released >= N && phase === "blow") {
+              phase = "done"; stop(); st.classList.remove("wobble");
+              hint.textContent = "Your wish is on its way ✨";
+              root.querySelector("#dlMic").hidden = true;
+              setTimeout(() => { step("end"); root.querySelector('[data-s="end"]').scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 2600);
+            }
+          };
+          const loop = (now) => {
+            if (!st.isConnected || phase === "done") return;
+            const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now;
+            if (phase !== "blow") return requestAnimationFrame(loop);
+            let blowing = holding;
+            if (holding) power += dt * 0.45;
+            if (mic) {
+              mic.an.getByteTimeDomainData(mic.buf); let sum = 0;
+              for (const v of mic.buf) sum += ((v - 128) / 128) ** 2;
+              const rms = Math.sqrt(sum / mic.buf.length);
+              if (rms > 0.08) { power += dt * Math.min(1.4, rms * 4); blowing = true; }
+            }
+            st.classList.toggle("wobble", blowing);
+            release();
+            requestAnimationFrame(loop);
+          };
+          const stop = () => { if (mic) { mic.stream.getTracks().forEach((t) => t.stop()); mic.ctx.close(); mic = null; } stopDayAudio = null; };
+          stopDayAudio = stop;
+          const down = (e) => { if (phase !== "blow") return; e.preventDefault(); holding = true; };
+          const up = () => { holding = false; };
+          st.addEventListener("pointerdown", down); st.addEventListener("pointerup", up); st.addEventListener("pointerleave", up); st.addEventListener("pointercancel", up);
+          st.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { if (phase === "blow") { e.preventDefault(); holding = true; } } });
+          st.addEventListener("keyup", up);
+          root.querySelector("#dlMic").onclick = async (e) => {
+            try {
+              const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+              const ctx = new (window.AudioContext || window.webkitAudioContext)(), an = ctx.createAnalyser(); an.fftSize = 1024;
+              ctx.createMediaStreamSource(stream).connect(an);
+              mic = { stream, ctx, an, buf: new Uint8Array(an.fftSize) };
+              e.target.hidden = true; hint.textContent = "Now blow into your microphone! 🌬️";
+            } catch (err) { e.target.textContent = "No microphone, just press and hold 💨"; e.target.disabled = true; }
+          };
+          step("wish");
+          requestAnimationFrame(loop);
+        },
+      },
+    });
     // Week-1 ornaments for the tree (days without one get a plain bauble)
-    const ORNAMENTS = { 1: "heart", 2: "sprout", 3: "dice", 4: "puzzle", 5: "bottle", 6: "globe", 7: "flake", 8: "letter", 9: "record", 10: "sakura", 11: "coin", 12: "meter", 13: "palette", 14: "crane" };
+    const ORNAMENTS = { 1: "heart", 2: "sprout", 3: "dice", 4: "puzzle", 5: "bottle", 6: "globe", 7: "flake", 8: "letter", 9: "record", 10: "sakura", 11: "coin", 12: "meter", 13: "palette", 14: "crane", 15: "stars", 16: "capsule", 17: "radio", 18: "dandelion" };
     // --- Build calendar dynamically ---
     const grid = document.getElementById("calendarGrid");
     const modalBackdrop = document.getElementById("modalBackdrop");
@@ -1771,6 +2220,10 @@
         sprout: `${ring(3)}<line x1="0" y1="6" x2="0" y2="12" stroke="url(#tGoldL)" stroke-width="1"/><path d="M-14 30 H14 L11 46 H-11Z" fill="#c2693e"/><rect x="-16" y="27" width="32" height="6" rx="2" fill="#d9804f"/><path d="M0 28 C0 22 -1 19 0 15" stroke="#5cb85c" stroke-width="2.2" fill="none"/><path d="M0 19 C-5 12 -12 14 -13 16 C-10 21 -3 21 0 19Z" fill="#6fd08c"/><path d="M0 17 C4 9 12 10 13 12 C11 18 4 19 0 17Z" fill="#5cb85c"/>`,
         crane: `${ring(3)}<line x1="0" y1="6" x2="0" y2="16" stroke="url(#tGoldL)" stroke-width="1"/><g transform="translate(0 30) scale(.32) translate(-100 -90)"><path d="M100 96 L122 30 L112 98Z" fill="#e05a78"/><path d="M100 100 L72 96 L36 52 L44 50 Z" fill="#ffc2d1"/><path d="M100 100 L128 96 L166 58 L160 54Z" fill="#ffc2d1"/><path d="M70 96 L100 86 L130 96 L100 112Z" fill="#ff8fa3"/><path d="M88 96 L96 22 L114 96Z" fill="#ffd1dc"/></g>`,
         meter: `${ring(4)}<circle cx="0" cy="27" r="19" fill="url(#tBlue)"/><path d="M-13 32 A13 13 0 0 1 13 32" fill="none" stroke="#fff" stroke-width="5" opacity=".25"/><path d="M-13 32 A13 13 0 0 1 -4 19.6" fill="none" stroke="#ff8fa3" stroke-width="5"/><path d="M-4 19.6 A13 13 0 0 1 6 19.8" fill="none" stroke="#f4c95d" stroke-width="5"/><path d="M6 19.8 A13 13 0 0 1 13 32" fill="none" stroke="#5effc0" stroke-width="5"/><line x1="0" y1="32" x2="7" y2="21" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="0" cy="32" r="2.5" fill="#fff"/>${shine(-9, 19, 4)}`,
+        stars: `${ring(4)}<circle cx="0" cy="26" r="19" fill="#141c45" stroke="#f4c95d" stroke-width="1"/><path d="M-6 16 A10 10 0 1 0 6 34 A8 8 0 1 1 -6 16Z" fill="#fff6dc"/>${[[8, 16, 1.6], [11, 27, 1.1], [-11, 31, 1.3], [3, 38, 1], [-12, 20, .9]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`).join("")}${shine(-9, 18, 4)}`,
+        capsule: `${ring(4)}<line x1="0" y1="7" x2="0" y2="9" stroke="url(#tGoldL)" stroke-width="1"/><path d="M-18 27 A18 18 0 0 1 18 27Z" fill="#ff8fa3"/><path d="M-18 27 A18 18 0 0 0 18 27Z" fill="#fff4f6"/><line x1="-18" y1="27" x2="18" y2="27" stroke="#d76a85" stroke-width="1.2"/>${shine(-8, 18, 4)}`,
+        radio: `${ring(2)}<line x1="0" y1="5" x2="0" y2="12" stroke="url(#tGoldL)" stroke-width="1"/><line x1="8" y1="14" x2="15" y2="4" stroke="#c9a56a" stroke-width="1.5"/><rect x="-19" y="12" width="38" height="28" rx="5" fill="url(#tRed)"/><circle cx="-7" cy="26" r="9" fill="#5b0e12"/><rect x="5" y="17" width="10" height="7" rx="1.5" fill="#fff1b8"/><circle cx="7" cy="32" r="2.6" fill="#f4c95d"/><circle cx="14" cy="32" r="2.6" fill="#f4c95d"/>`,
+        dandelion: `${ring(2)}<line x1="0" y1="5" x2="0" y2="10" stroke="url(#tGoldL)" stroke-width="1"/><path d="M0 44 C-2 38 2 33 0 26" stroke="#6fbf73" stroke-width="1.6" fill="none"/><g stroke="rgba(255,255,255,.9)" stroke-width=".8">${Array.from({ length: 18 }, (_, i) => { const a = (i / 18) * Math.PI * 2; return `<line x1="0" y1="24" x2="${(Math.sin(a) * 13).toFixed(1)}" y2="${(24 - Math.cos(a) * 13).toFixed(1)}"/><circle cx="${(Math.sin(a) * 13).toFixed(1)}" cy="${(24 - Math.cos(a) * 13).toFixed(1)}" r="1.4" fill="#fff" stroke="none"/>`; }).join("")}</g><circle cx="0" cy="24" r="2.5" fill="#c9b27a"/>`,
         flake: `${ring(3)}<g stroke="#f1f5ff" stroke-width="2.2" stroke-linecap="round" filter="url(#tGlow)">${[0, 60, 120, 180, 240, 300].map((a) => `<g transform="rotate(${a} 0 26)"><line x1="0" y1="26" x2="0" y2="7"/><line x1="0" y1="13" x2="-5" y2="9"/><line x1="0" y1="13" x2="5" y2="9"/><line x1="0" y1="19" x2="-4" y2="16"/><line x1="0" y1="19" x2="4" y2="16"/></g>`).join("")}</g>`,
       };
       const DROP = (day) => day === dropDay && !reduced
@@ -1991,6 +2444,7 @@
     function closeModal() {
       modalBackdrop.classList.remove("visible");
       modalBody.querySelectorAll("video,audio").forEach((m) => m.pause());
+      if (stopDayAudio) stopDayAudio();
       if (pendingHang) {
         const d = pendingHang; pendingHang = null; hung.add(d);
         if (!SIMULATE_DAY) { try { localStorage.setItem(HUNG_KEY, JSON.stringify([...hung])); } catch (e) {} }
