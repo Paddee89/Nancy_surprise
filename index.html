@@ -728,6 +728,7 @@
     .bucket li.hers { color: #ffc2d1; }
     .bucket .count { text-align: center; font-size: .85rem; color: var(--secondary-text); }
     /* Day 17 travel */
+    .trip.solo { grid-template-columns: minmax(0, 340px); justify-content: center; }
     .trip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; max-width: 600px; margin: 12px auto; }
     @media (max-width: 520px) { .trip { grid-template-columns: 1fr; } }
     .trip-card { background: rgba(255,255,255,.06); border: 1px solid rgba(244, 201, 93, .3); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
@@ -1737,9 +1738,8 @@
       "Listen to a radio station from Graz",
       "Find a station from Costa Rica",
       "Find a station playing a song you know",
-      "Find a window with a cat 🐈 and send me a screenshot",
-      "Find a window looking out at the sea",
-      "Find the view you would most love to live with",
+      "Find a station from Japan",
+      "Find the strangest station you can and send it to me",
     ];
     const store = {
       get(k, d) { if (SIMULATE_DAY) return d; try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } },
@@ -1956,7 +1956,7 @@
         html: `<div class="day">
           <h3>Travel without a plane</h3>
           <p>Today we go on a little trip around the world, no passport needed.</p>
-          <div class="trip">
+          <div class="trip solo">
             <div class="trip-card">
               <svg class="radio" viewBox="0 0 120 96" aria-hidden="true">
                 <line x1="78" y1="22" x2="100" y2="2" stroke="#c9a56a" stroke-width="2.5" stroke-linecap="round"/><circle cx="100" cy="2" r="3" fill="#f4c95d"/>
@@ -1967,22 +1967,8 @@
                 <circle cx="84" cy="68" r="7" fill="#f4c95d"/><circle cx="100" cy="68" r="7" fill="#f4c95d"/>
               </svg>
               <h4>Radio Garden</h4>
-              <p>Spin the globe and listen to live radio from anywhere. Start in Graz (just search for it), then hop to a station near you.</p>
+              <p>Spin the globe and listen to live radio from anywhere in the world. Start in Graz (just search for it), then hop to a station near you.</p>
               <a class="btn" href="https://radio.garden/" target="_blank" rel="noopener">Tune in 📻</a>
-            </div>
-            <div class="trip-card">
-              <svg class="win" viewBox="0 0 120 96" aria-hidden="true">
-                <rect x="20" y="6" width="80" height="80" rx="4" fill="#8ec5ff"/>
-                <circle cx="78" cy="30" r="9" fill="#ffe08a"/>
-                <path d="M20 66 Q40 48 60 62 Q80 46 100 60 V86 H20Z" fill="#5cb85c"/><path d="M20 76 Q60 64 100 74 V86 H20Z" fill="#3f9a4a"/>
-                <rect x="58" y="6" width="4" height="80" fill="#fffaf0"/><rect x="20" y="44" width="80" height="4" fill="#fffaf0"/>
-                <rect x="16" y="2" width="88" height="88" rx="6" fill="none" stroke="#fffaf0" stroke-width="6"/>
-                <path class="curtain l" d="M14 0 H44 Q36 40 46 92 H14Z" fill="#ff8fa3" opacity=".92"/><path class="curtain r" d="M106 0 H76 Q84 40 74 92 H106Z" fill="#ff8fa3" opacity=".92"/>
-                <rect x="10" y="88" width="100" height="7" rx="3" fill="#c9a56a"/>
-              </svg>
-              <h4>WindowSwap</h4>
-              <p>Look out of a stranger's window, somewhere in the world. Every click opens a new one.</p>
-              <a class="btn" href="https://www.window-swap.com/" target="_blank" rel="noopener">Open a window 🪟</a>
             </div>
           </div>
           <p><b>Little missions for today:</b></p>
