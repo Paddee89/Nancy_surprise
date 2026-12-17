@@ -825,22 +825,14 @@
     .dl-fly { font-family: "Caveat", cursive; font-size: 1.4rem; color: #ffe6a8; animation: wishAway 3.5s ease-in forwards; margin: 4px auto; max-width: 420px; }
     @keyframes wishAway { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(120px, -160px) scale(.6) rotate(-8deg); filter: blur(2px); } }
     .dl-step[hidden] { display: none !important; }
-    /* Day 24 treasure hunt */
-    .hunt-trail { display: flex; align-items: center; justify-content: center; margin: 16px auto 4px; max-width: 520px; }
-    .hunt-dot { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .9rem; color: var(--secondary-text); border: 2px dashed rgba(244,201,93,.5); background: rgba(11,23,36,.4); transition: all .4s; }
-    .hunt-dot.now { color: var(--gold); border-style: solid; border-color: var(--gold); box-shadow: 0 0 0 0 rgba(244,201,93,.6); animation: huntPulse 1.8s infinite; }
-    .hunt-dot.done { color: #3b2512; border: 2px solid var(--gold); background: linear-gradient(135deg, #fff1b8, #e0b045); }
-    .hunt-dot.gift { font-size: 1.1rem; }
-    .hunt-dot.gift.done { animation: huntPop .8s cubic-bezier(.3,1.6,.5,1); }
-    .hunt-line { flex: 1 1 auto; min-width: 8px; max-width: 46px; height: 0; border-top: 2px dashed rgba(244,201,93,.45); }
-    @keyframes huntPulse { 70% { box-shadow: 0 0 0 10px rgba(244,201,93,0); } 100% { box-shadow: 0 0 0 0 rgba(244,201,93,0); } }
-    @keyframes huntPop { from { transform: scale(.3); } }
-    .hunt-clue.in { animation: owUp .6s ease both; }
-    .hunt-form { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; margin: 6px auto 0; max-width: 460px; }
-    .hunt-input { font: inherit; flex: 1 1 200px; min-height: 44px; padding: 10px 16px; border-radius: 999px; border: 1px solid rgba(244,201,93,.6); background: rgba(11,23,36,.5); color: var(--text); text-align: center; letter-spacing: .06em; }
-    .hunt-input:focus { outline: 2px solid var(--gold); outline-offset: 2px; }
-    .hunt-form.no { animation: shake .35s 2; }
-    .hunt-msg { min-height: 1.3em; margin: 6px 0 0; }
+    /* Day 24 grand finale on the tree */
+    .tree-card.finale { pointer-events: none; box-shadow: 0 0 0 2px rgba(244,201,93,.55), 0 0 40px rgba(244,201,93,.35), 0 10px 25px rgba(15,23,42,.65); transition: box-shadow .6s; }
+    .tree-card.finale #tree .orn:not(.lit) .ball { opacity: .25; filter: grayscale(.6); transition: opacity .4s; }
+    .tree-card.finale #tree .orn.lit .ball { filter: drop-shadow(0 0 8px rgba(255, 214, 102, .95)); }
+    #tree .orn.flash .ball { transform-box: fill-box; transform-origin: center; animation: ornFlash .9s cubic-bezier(.3,1.6,.5,1); }
+    @keyframes ornFlash { 0% { transform: scale(1); } 40% { transform: scale(1.45); } 100% { transform: scale(1); } }
+    .tree-sub.finale-cap { color: var(--gold); font-weight: 700; font-size: 1rem; min-height: 1.4em; }
+    @media (prefers-reduced-motion: reduce) { #tree .orn.flash .ball { animation: none; } }
     @media (prefers-reduced-motion: reduce) { .sky .tw, .radio .needle, .radio .wave, .win .curtain { animation: none; } .radio .wave { opacity: .7; } }
     /* ------- WEEK 1 CONTENT -------- */
     .day { max-width: 760px; margin: 0 auto; text-align: center; color: var(--text); }
@@ -2331,74 +2323,71 @@
       },
     });
     // Week-1 ornaments for the tree (days without one get a plain bauble)
-    // ======== DAY 24: Christmas Eve treasure hunt ========
-    // Patrick hides one paper note per stop. Each note carries a code word; typing it unlocks the next clue.
-    // clue: what the door shows for that stop (where to look). code: the word written on the note hidden there.
-    // hint: optional extra help. Codes ignore capitals, spaces and accents.
-    const HUNT = [
-      { clue: "", code: "uno", hint: "" },
-      { clue: "", code: "dos", hint: "" },
-      { clue: "", code: "tres", hint: "" },
-      { clue: "", code: "cuatro", hint: "" },
-      { clue: "", code: "cinco", hint: "" },
-    ];
-    // Shown after the last code: where the final surprise is waiting.
-    const HUNT_FINAL = "";
-    const HUNT_KEY = "advent2026-hunt";
-    const huntNorm = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/gi, "").toLowerCase();
+    // ======== DAY 24: Christmas Eve grand finale ========
+    // The door sends her to the tree: every ornament lights up in turn with its door's title, then the star goes on top.
+    // Patrick reads his letter to her in person. DAY24_LETTER (optional) is shown afterwards so she can keep it.
+    const DAY24_LETTER = "";
+    const FINALE_KEY = "advent2026-finale";
+    let finaleSeen = false;
+    const finaleDone = () => finaleSeen || !!store.get(FINALE_KEY, false);
+    function runFinale() {
+      const card = document.querySelector(".tree-card"), sub = document.getElementById("treeSub"), oldSub = sub.textContent;
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches, STEP = reduced ? 450 : 900;
+      pendingHang = null;
+      modalBackdrop.classList.remove("visible");
+      if (stopDayAudio) stopDayAudio();
+      hung.delete(24);
+      renderTree(testCurrentDay, testCurrentDay, 0);
+      card.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+      card.classList.add("finale");
+      sub.classList.add("finale-cap");
+      sub.textContent = "Our 24 days…";
+      let d = 0;
+      const next = () => {
+        d++;
+        if (d <= 23) {
+          const orn = document.querySelector(`#tree .orn[data-day="${d}"]`);
+          if (orn) orn.classList.add("lit", "flash");
+          const c = doorContent[d] || {};
+          sub.textContent = `${c.emoji || "🎁"} ${(c.title || `Day ${d}`).replace(/^Day (\d+) – /, "$1 · ")}`;
+          return setTimeout(next, STEP);
+        }
+        hung.add(24);
+        if (!SIMULATE_DAY) { try { localStorage.setItem(HUNG_KEY, JSON.stringify([...hung])); } catch (e) {} }
+        renderTree(testCurrentDay, testCurrentDay, 24);
+        document.querySelectorAll("#tree .orn").forEach((o) => o.classList.add("lit"));
+        sub.textContent = "⭐ Merry Christmas, Nancita";
+        finaleSeen = true; store.set(FINALE_KEY, true);
+        setTimeout(() => {
+          card.classList.remove("finale"); sub.classList.remove("finale-cap"); sub.textContent = oldSub;
+          openDoor(24);
+        }, reduced ? 1500 : 4200);
+      };
+      setTimeout(next, reduced ? 300 : 1100);
+    }
     Object.assign(doorContent, {
       24: {
-        title: "Day 24 – The Christmas Eve Hunt",
-        emoji: "🗝️",
-        html: `<div class="day hunt">
+        title: "Day 24 – Our Christmas Eve",
+        emoji: "⭐",
+        html: `<div class="day finale-door">
           <h3>Merry Christmas Eve, Nancita</h3>
-          <p>Today the surprise isn't on your screen. It's hidden somewhere around you.</p>
-          <p class="pc-hint">Each clue leads to a little note. Every note has a code word on it. Type it in here to unlock the next clue.</p>
-          <div class="hunt-trail" id="huntTrail" aria-hidden="true"></div>
-          <div id="huntStage"></div>
-          ${reason(48)}
+          <div class="fin-before">
+            <p>24 doors, 24 little pieces of us. Before the star goes on top, let's look back at all of them together.</p>
+            <p class="pc-hint">Press the button and watch our tree ✨</p>
+            <button class="btn" type="button" id="finGo">Light up our tree 🎄</button>
+          </div>
+          <div class="fin-after" hidden>
+            <div class="ow-card"><p>${DAY24_LETTER || '<span class="ph">Your letter (optional): shown after the tree, so she can keep it. Leave empty and only the line below shows.</span>'}</p><p>Merry Christmas, my love.</p><p class="ow-sign">♡ Patricio</p></div>
+            ${reason(48)}
+            <button class="btn ghost" type="button" id="finAgain">Watch our tree again 🎄</button>
+          </div>
         </div>`,
         init(root) {
-          const N = HUNT.length, trail = root.querySelector("#huntTrail"), stage = root.querySelector("#huntStage");
-          let found = Math.min(N, store.get(HUNT_KEY, 0) | 0);
-          const drawTrail = () => {
-            trail.innerHTML = HUNT.map((_, i) => `<span class="hunt-dot${i < found ? " done" : i === found ? " now" : ""}">${i < found ? "✓" : i + 1}</span>`).join('<i class="hunt-line"></i>')
-              + `<i class="hunt-line"></i><span class="hunt-dot gift${found >= N ? " done" : ""}">🎁</span>`;
-          };
-          const clueHtml = (h, i) => h.clue || `<span class="ph">Clue ${i + 1} (Patrick writes where note ${i + 1} is hidden)</span>`;
-          const show = (anim) => {
-            drawTrail();
-            if (found >= N) {
-              stage.innerHTML = `<div class="ow-card hunt-final"><p class="ow-title">You found them all! ✨</p>
-                <p>${HUNT_FINAL || '<span class="ph">Final clue: where your Christmas surprise is waiting (Patrick writes it)</span>'}</p>
-                <p class="ow-sign">♡ Patricio</p></div>
-                <p class="pc-hint">When you close this door, look at our tree: the star is waiting on top. 🌟</p>`;
-              return;
-            }
-            const h = HUNT[found];
-            stage.innerHTML = `<div class="ow-card hunt-clue${anim ? " in" : ""}"><p class="ow-title">Clue ${found + 1} of ${N}</p><p>${clueHtml(h, found)}</p></div>
-              <form class="hunt-form" autocomplete="off">
-                <input class="hunt-input" type="text" aria-label="Code word from note ${found + 1}" placeholder="Code word from note ${found + 1}" autocapitalize="off" spellcheck="false">
-                <button class="btn" type="submit">Unlock 🗝️</button>
-              </form>
-              <p class="pc-hint hunt-msg" aria-live="polite"></p>
-              ${h.hint ? `<button class="btn ghost hunt-hintbtn" type="button">Need a hint?</button>` : ""}`;
-            const form = stage.querySelector("form"), input = form.querySelector("input"), msg = stage.querySelector(".hunt-msg");
-            form.onsubmit = (e) => {
-              e.preventDefault();
-              if (!input.value.trim()) return;
-              if (huntNorm(input.value) === huntNorm(h.code)) {
-                found++; store.set(HUNT_KEY, found); show(true);
-                const inp = stage.querySelector("input"); if (inp) inp.focus({ preventScroll: true });
-              } else {
-                msg.textContent = "Not quite. Check the note again 🙂";
-                form.classList.remove("no"); void form.offsetWidth; form.classList.add("no");
-              }
-            };
-            const hb = stage.querySelector(".hunt-hintbtn");
-            if (hb) hb.onclick = () => { msg.textContent = h.hint; hb.hidden = true; };
-          };
-          show(false);
+          const after = finaleDone();
+          root.querySelector(".fin-before").hidden = after;
+          root.querySelector(".fin-after").hidden = !after;
+          root.querySelector("#finGo").onclick = runFinale;
+          root.querySelector("#finAgain").onclick = runFinale;
         },
       },
     });
