@@ -845,7 +845,7 @@
     .fin-intro { font: 700 clamp(1.8rem, 1rem + 3vw, 3.2rem)/1.1 "Caveat", cursive; color: var(--gold); text-align: center; transition: opacity .8s, transform .8s; }
     .fin-intro.gone { opacity: 0; transform: translateY(-20px); position: absolute; }
     .fin-card { width: min(420px, 100%); border-radius: 22px; overflow: hidden; background: linear-gradient(160deg, #fffaf0, #f3e6c8); color: #3b2512; box-shadow: 0 0 0 2px rgba(244,201,93,.6), 0 20px 60px rgba(0,0,0,.6), 0 0 60px rgba(244,201,93,.25); }
-    .fin-card.in { animation: finCard .9s cubic-bezier(.25,1.3,.45,1) both; }
+    .fin-card.in { animation: finCard 1.3s cubic-bezier(.25,1.3,.45,1) both; }
     @keyframes finCard { from { transform: perspective(900px) rotateY(-75deg) translateX(60px) scale(.85); opacity: 0; } }
     .fin-img { position: relative; aspect-ratio: 16 / 10; background-size: cover; background-position: center; }
     .fin-img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,.55)); }
@@ -867,32 +867,42 @@
     @keyframes finP { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.3); } 15% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rot)) scale(1); } }
     /* individual ornament moves */
     .fin-a { transform-box: fill-box; transform-origin: center; }
-    .fin-beat { animation: aBeat .7s ease-in-out 5; }
+    .fin-beat { animation: aBeat 1.1s ease-in-out 5; }
     @keyframes aBeat { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.6); } 50% { transform: scale(1.25); } 70% { transform: scale(1.5); } }
     .fin-grow { transform-origin: center bottom; animation: aGrow 1.6s cubic-bezier(.3,1.6,.5,1) both; }
     @keyframes aGrow { 0% { transform: scale(.2, .05); } 60% { transform: scale(1.5); } 100% { transform: scale(1.35); } }
-    .fin-roll { animation: aRoll 1.4s cubic-bezier(.3,1.3,.5,1) 2; }
+    .fin-roll { animation: aRoll 2.4s cubic-bezier(.3,1.3,.5,1) 2; }
     @keyframes aRoll { 0% { transform: rotate(0) scale(1); } 50% { transform: rotate(540deg) scale(1.6); } 100% { transform: rotate(720deg) scale(1.3); } }
     .fin-snap { animation: aSnap 1.2s cubic-bezier(.3,1.8,.5,1) both; }
     @keyframes aSnap { 0% { transform: translate(-40px, -30px) rotate(-60deg) scale(.4); opacity: .3; } 100% { transform: scale(1.4); } }
-    .fin-bob { animation: aBob 1.2s ease-in-out 3; }
+    .fin-bob { animation: aBob 2s ease-in-out 3; }
     @keyframes aBob { 0%, 100% { transform: translateY(0) rotate(-12deg) scale(1.4); } 50% { transform: translateY(-14px) rotate(12deg) scale(1.4); } }
-    .fin-spinY { animation: aSpinY 1.1s linear 3; }
+    .fin-spinY { animation: aSpinY 1.8s linear 3; }
     @keyframes aSpinY { 0% { transform: scale(1.4, 1.4); } 25% { transform: scale(.05, 1.4); } 50% { transform: scale(-1.4, 1.4); } 75% { transform: scale(.05, 1.4); } 100% { transform: scale(1.4, 1.4); } }
-    .fin-spin { animation: aSpin 1.6s linear 2; }
+    .fin-spin { animation: aSpin 3s linear 2; }
     @keyframes aSpin { from { transform: rotate(0) scale(1.4); } to { transform: rotate(360deg) scale(1.4); } }
-    .fin-flip { animation: aFlip 1.4s cubic-bezier(.3,1.4,.5,1) 2; }
+    .fin-flip { animation: aFlip 2.4s cubic-bezier(.3,1.4,.5,1) 2; }
     @keyframes aFlip { 0% { transform: scale(1.4, 1.4); } 50% { transform: scale(1.4, -1.4) translateY(10px); } 100% { transform: scale(1.4, 1.4); } }
-    .fin-swing { transform-origin: center top; animation: aSwing 1s ease-in-out 3; }
+    .fin-swing { transform-origin: center top; animation: aSwing 1.8s ease-in-out 3; }
     @keyframes aSwing { 0%, 100% { transform: rotate(-28deg) scale(1.4); } 50% { transform: rotate(28deg) scale(1.4); } }
-    .fin-wobble { animation: aWobble .5s ease-in-out 6; }
+    .fin-wobble { animation: aWobble .9s ease-in-out 6; }
     @keyframes aWobble { 0%, 100% { transform: rotate(0) scale(1.4); } 25% { transform: rotate(-18deg) scale(1.45); } 75% { transform: rotate(18deg) scale(1.45); } }
     .fin-fly { animation: aFly 2.6s ease-in-out both; }
     @keyframes aFly { 0% { transform: none; } 35% { transform: translate(70px, -60px) rotate(15deg) scale(1.3); } 65% { transform: translate(-70px, -30px) rotate(-15deg) scale(1.3); } 100% { transform: scale(1.4); } }
-    .fin-twinkle { animation: aTwinkle .6s ease-in-out 5; }
+    .fin-twinkle { animation: aTwinkle 1.2s ease-in-out 5; }
     @keyframes aTwinkle { 0%, 100% { transform: scale(1.3); filter: brightness(1); } 50% { transform: scale(1.55) rotate(12deg); filter: brightness(1.8) drop-shadow(0 0 12px #fff); } }
     .fin-pop { animation: aPop 1s cubic-bezier(.3,2,.5,1) both; }
     @keyframes aPop { 0% { transform: scale(.2); } 100% { transform: scale(1.4); } }
+    .fin-a { animation-iteration-count: infinite !important; }
+    .fin-a.fin-grow, .fin-a.fin-snap, .fin-a.fin-pop, .fin-a.fin-fly { animation-iteration-count: 1 !important; }
+    .fin-a.fin-grow { animation: aGrow 1.6s cubic-bezier(.3,1.6,.5,1) both, aBreathe 2.4s 1.6s ease-in-out infinite !important; }
+    .fin-a.fin-snap { animation: aSnap 1.2s cubic-bezier(.3,1.8,.5,1) both, aBreathe 2.4s 1.2s ease-in-out infinite !important; }
+    .fin-a.fin-pop { animation: aPop 1s cubic-bezier(.3,2,.5,1) both, aBreathe 2.4s 1s ease-in-out infinite !important; }
+    .fin-a.fin-fly { animation: aFly 2.6s ease-in-out both, aBreathe 2.4s 2.6s ease-in-out infinite !important; }
+    @keyframes aBreathe { 0%, 100% { transform: scale(1.4); } 50% { transform: scale(1.55) rotate(4deg); } }
+    .fin-tap { font-size: .85rem; color: rgba(255,255,255,.55); opacity: 0; transition: opacity .6s; }
+    .fin-ov.waiting .fin-tap { opacity: 1; transition-delay: 2.5s; }
+    .fin-ov.waiting { cursor: pointer; }
     @media (max-width: 760px), (orientation: portrait) {
       .fin-ov { grid-template-columns: 1fr; grid-template-rows: 52% 48%; transition: grid-template-rows 1.4s ease; }
       .fin-ov.end { grid-template-rows: 68% 32%; }
@@ -2425,8 +2435,9 @@
     };
     const FINALE_DEFAULT = { anim: "pop", fx: "burst", p: ["✨", "💫", "⭐"] };
     function runFinale() {
-      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const HOLD = reduced ? 1600 : 3600, MOVE = reduced ? 0 : 900;
+      // A deliberate show: it ignores the reduced-motion setting (many Windows PCs have animations switched off).
+      const reduced = false;
+      const HOLD = 9000, MOVE = 1600;
       pendingHang = null;
       modalBackdrop.classList.remove("visible");
       if (stopDayAudio) stopDayAudio();
@@ -2436,7 +2447,7 @@
       ov.className = "fin-ov";
       ov.innerHTML = `<button class="fin-skip" type="button" aria-label="Skip">✕</button>
         <div class="fin-stage"><svg class="fin-tree" viewBox="0 20 600 730" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${document.getElementById("tree").innerHTML}</svg></div>
-        <div class="fin-side"><div class="fin-intro">Our 24 days</div><div class="fin-card" hidden></div><div class="fin-progress"></div></div>
+        <div class="fin-side"><div class="fin-intro">Our 24 days</div><div class="fin-card" hidden></div><div class="fin-progress"></div><div class="fin-tap">Tap anywhere for the next one</div></div>
         <div class="fin-fx" aria-hidden="true"></div>`;
       document.body.appendChild(ov);
       document.body.style.overflow = "hidden";
@@ -2521,7 +2532,18 @@
             if (r) spray(r.left + r.width / 2, r.top + r.height / 2, f.fx, f.p, f.fx === "fall" ? 26 : 16);
             svg.style.setProperty("--lights", (d / 23).toFixed(2));
           }
-          await later(null, HOLD);
+          ov.classList.add("waiting");
+          await new Promise((res) => {
+            let done = false;
+            const go = () => { if (done) return; done = true; clearInterval(again); ov.removeEventListener("click", tap); removeEventListener("keydown", key); res(); };
+            const tap = (e) => { if (!e.target.closest(".fin-skip")) go(); };
+            const key = (e) => { if (["ArrowRight", " ", "Enter"].includes(e.key)) { e.preventDefault(); go(); } };
+            const f = FINALE_FX[ORNAMENTS[d]] || FINALE_DEFAULT;
+            const again = setInterval(() => { if (!alive) return go(); const b = o && o.g.querySelector(".ball"), r = b && b.getBoundingClientRect(); if (r) spray(r.left + r.width / 2, r.top + r.height / 2, f.fx, f.p, f.fx === "fall" ? 18 : 10); }, 2600);
+            timers.push(setTimeout(go, HOLD));
+            setTimeout(() => { ov.addEventListener("click", tap); addEventListener("keydown", key); }, 900);
+          });
+          ov.classList.remove("waiting");
           if (o) { const ball = o.g.querySelector(".ball"); if (ball) ball.classList.remove("fin-a", "fin-" + ((FINALE_FX[ORNAMENTS[d]] || FINALE_DEFAULT).anim)); }
         }
         if (!alive) return;
