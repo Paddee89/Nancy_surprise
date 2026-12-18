@@ -825,6 +825,44 @@
     .dl-fly { font-family: "Caveat", cursive; font-size: 1.4rem; color: #ffe6a8; animation: wishAway 3.5s ease-in forwards; margin: 4px auto; max-width: 420px; }
     @keyframes wishAway { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(120px, -160px) scale(.6) rotate(-8deg); filter: blur(2px); } }
     .dl-step[hidden] { display: none !important; }
+    /* Day 20 Little Alchemy timer */
+    .la-timer { margin: 6px auto; }
+    .la-clock { font: 800 2.4rem/1.2 system-ui, sans-serif; color: var(--gold); letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+    .la-clock.done { font-size: 1.3rem; }
+    /* Day 21 time capsule */
+    .tc-label { display: block; font-weight: 700; color: var(--gold); margin: 10px 0 4px; }
+    .tc-text { min-height: 130px; }
+    .tc-cap { position: relative; width: 120px; height: 170px; margin: 18px auto 8px; }
+    .tc-body { position: absolute; bottom: 0; left: 0; right: 0; height: 120px; border-radius: 14px 14px 50px 50px; background: linear-gradient(90deg, #8a6418, #f4c95d 45%, #a87a22); display: grid; place-items: center; box-shadow: 0 12px 30px rgba(0,0,0,.5); }
+    .tc-body span { font: 800 1.4rem system-ui, sans-serif; color: #3b2512; letter-spacing: .1em; }
+    .tc-lid { position: absolute; top: 18px; left: -6px; right: -6px; height: 38px; border-radius: 60px 60px 10px 10px; background: linear-gradient(90deg, #7d1420, #e63946 45%, #8c1c28); box-shadow: 0 6px 14px rgba(0,0,0,.4); }
+    .tc-cap.closing .tc-lid { animation: tcLid 1.4s cubic-bezier(.4,1.6,.5,1) both; }
+    .tc-cap.closing { animation: tcGlow 1.2s 1.3s ease both; }
+    @keyframes tcLid { from { transform: translateY(-70px) rotate(-25deg); } }
+    @keyframes tcGlow { 50% { filter: drop-shadow(0 0 24px rgba(244,201,93,.9)); transform: scale(1.06); } }
+    .tc-when { font-size: 1.1rem; }
+    /* Day 23 places map */
+    .pl-map svg { touch-action: manipulation; }
+    .pl-pin { cursor: pointer; outline: none; }
+    .pl-pin path { fill: #e63946; stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; transition: fill .3s; }
+    .pl-pin.seen path { fill: #f4c95d; }
+    .pl-pin.on path { fill: #ff5c7a; }
+    .pl-pin.on .pl-s { animation: plBounce .7s cubic-bezier(.3,1.8,.5,1); }
+    @keyframes plBounce { 0% { translate: 0 -14px; } }
+    .pl-pin text { font: 700 13px system-ui, sans-serif; fill: #fff; paint-order: stroke; stroke: rgba(12,23,51,.85); stroke-width: 4px; }
+    .pl-eu rect { fill: rgba(244,201,93,.08); stroke: rgba(244,201,93,.7); stroke-width: 2; stroke-dasharray: 6 5; cursor: pointer; }
+    .pl-eu text { font: 700 24px system-ui, sans-serif; fill: var(--gold); cursor: pointer; }
+    #plMap.zoomed .pl-eu { display: none; }
+    #plMap:not(.zoomed) .pl-pin text { display: none; }
+    #plMap:not(.zoomed) .pl-pin:first-child text { display: inline; }
+    .pl-card { max-width: 460px; margin: 14px auto 4px; border-radius: 16px; overflow: hidden; background: linear-gradient(160deg, #fffaf0, #f3e6c8); color: #3b2512; box-shadow: 0 12px 30px rgba(0,0,0,.45); animation: owUp .6s ease both; text-align: left; }
+    .pl-photo { aspect-ratio: 4 / 3; background-size: cover; background-position: center; }
+    .pl-photo.ph { display: grid; place-items: center; margin: 12px; aspect-ratio: 16 / 7; max-width: none; }
+    .pl-txt { padding: 12px 18px 14px; }
+    .pl-name { font: 700 1.6rem/1.1 "Caveat", cursive; color: #a4161a; }
+    .pl-when { font: 600 .78rem system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #8a6a3e; margin-top: 2px; }
+    .modal-body .pl-txt p { color: #3b2512; margin: 8px 0 0; }
+    .pl-count { font-size: .9rem; color: var(--secondary-text); margin-top: 6px; }
     /* Day 24 grand finale: full-screen show */
     .fin-ov { position: fixed; inset: 0; z-index: 9999; display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; background: radial-gradient(ellipse at 35% 30%, #13304f 0%, #07111f 55%, #02060d 100%); color: #fff; animation: finIn .8s ease both; overflow: hidden; }
     .fin-ov.out { animation: finOut .5s ease both; }
@@ -2401,6 +2439,158 @@
         },
       },
     });
+    // ======== DAYS 20, 21, 23 ========
+    // Day 20: Little Alchemy 2 race on two phones.
+    // Day 21: time capsule, both write a note; it stays sealed until Dec 21, 2027 (kept on her device).
+    const CAPSULE27_KEY = "advent2026-capsule2027";
+    const CAPSULE27_OPENS = new Date(2027, 11, 21);
+    // Day 23: places we've been together. lat/lon place the pin; photo is a file in the repo ("" = placeholder).
+    // Patrick: add/fix places, dates, one line each and a photo file name.
+    const PLACES = [
+      { name: "San José", lat: 9.93, lon: -84.08, when: "", photo: "", note: "" },
+      { name: "Basel", lat: 47.56, lon: 7.59, lx: -26, when: "March 2025", photo: "basel.jpg", note: "" },
+      { name: "Zürich", lat: 47.37, lon: 8.54, lx: 24, when: "October 2025", photo: "", note: "" },
+      { name: "Graz", lat: 47.07, lon: 15.44, when: "", photo: "", note: "" },
+      { name: "Frankfurt", lat: 50.11, lon: 8.68, when: "December 2026", photo: "", note: "" },
+    ];
+    const mapXY = (lat, lon) => [769.33 + 7.6935 * lon, 619.89 - 9.3907 * lat];
+    Object.assign(doorContent, {
+      20: {
+        title: "Day 20 – Create the World",
+        emoji: "⚗️",
+        html: `<div class="day">
+          <h3>Sunday alchemy</h3>
+          <p>You start with just four elements: water, fire, earth and air. Mix them to discover new things, and keep going until you've built a whole world.</p>
+          <p class="pc-hint"><b>Our race:</b> we each play on our own phone for 20 minutes. Whoever has discovered more elements when the time is up wins.</p>
+          <p><a class="btn" href="https://littlealchemy2.com" target="_blank" rel="noopener">Open Little Alchemy 2 ⚗️</a></p>
+          <div class="la-timer"><button class="btn ghost" type="button" id="laGo">Start our 20 minutes ⏱️</button><div class="la-clock" id="laClock" hidden>20:00</div></div>
+          ${reason(44)}
+        </div>`,
+        init(root) {
+          const btn = root.querySelector("#laGo"), clock = root.querySelector("#laClock");
+          btn.onclick = () => {
+            btn.hidden = true; clock.hidden = false;
+            const end = Date.now() + 20 * 60e3;
+            const tick = () => {
+              if (!clock.isConnected) return;
+              const left = Math.max(0, end - Date.now()), m = Math.floor(left / 60e3), s = Math.floor(left / 1000) % 60;
+              clock.textContent = left ? `${m}:${String(s).padStart(2, "0")}` : "Time's up! Count your elements 🏁";
+              clock.classList.toggle("done", !left);
+              if (left) setTimeout(tick, 250);
+            };
+            tick();
+          };
+        },
+      },
+      21: {
+        title: "Day 21 – A Letter to Us in 2027",
+        emoji: "⏳",
+        html: `<div class="day tc">
+          <h3>Our time capsule</h3>
+          <div class="tc-step" data-s="her">
+            <p>Today we each write a note to the two of us, one year from now. The capsule gets sealed, and it opens again on December 21, 2027.</p>
+            <p class="pc-hint">Some ideas: Where do you think we'll be? What do you hope we did this year? Something you want to remind us of.</p>
+            <label class="tc-label" for="tcHer">Nancy's note</label>
+            <textarea class="dl-wish tc-text" id="tcHer" maxlength="1200" placeholder="Dear us in 2027…"></textarea>
+            <div><button class="btn" type="button" id="tcNext">Done, now Patricio's turn ✍️</button></div>
+          </div>
+          <div class="tc-step" data-s="his" hidden>
+            <p>Your note is hidden. Now pass the phone to Patricio.</p>
+            <label class="tc-label" for="tcHis">Patricio's note</label>
+            <textarea class="dl-wish tc-text" id="tcHis" maxlength="1200" placeholder="Dear us in 2027…"></textarea>
+            <div><button class="btn" type="button" id="tcSeal">Seal the capsule 🔒</button></div>
+          </div>
+          <div class="tc-step" data-s="sealed" hidden>
+            <div class="tc-cap" aria-hidden="true"><div class="tc-lid"></div><div class="tc-body"><span>2027</span></div></div>
+            <p class="tc-when">Sealed. Opens on <b>December 21, 2027</b>.</p>
+            <p class="pc-hint">It's kept on this phone, so please don't clear this website's data until then 💛</p>
+          </div>
+          <div class="tc-step" data-s="open" hidden>
+            <p>One year ago today, we wrote this to us:</p>
+            <div class="ow-card"><p class="ow-title">Nancy</p><p class="tc-n"></p></div>
+            <div class="ow-card"><p class="ow-title">Patricio</p><p class="tc-p"></p></div>
+          </div>
+          ${reason(45)}
+        </div>`,
+        init(root) {
+          const step = (n) => root.querySelectorAll(".tc-step").forEach((s) => (s.hidden = s.dataset.s !== n));
+          const saved = store.get(CAPSULE27_KEY, null);
+          if (saved) {
+            if (Date.now() >= CAPSULE27_OPENS) {
+              root.querySelector(".tc-n").textContent = saved.n || "…";
+              root.querySelector(".tc-p").textContent = saved.p || "…";
+              return step("open");
+            }
+            return step("sealed");
+          }
+          step("her");
+          let n = "";
+          root.querySelector("#tcNext").onclick = () => { n = root.querySelector("#tcHer").value.trim(); step("his"); root.querySelector("#tcHis").focus(); };
+          root.querySelector("#tcSeal").onclick = () => {
+            store.set(CAPSULE27_KEY, { n, p: root.querySelector("#tcHis").value.trim(), sealed: Date.now() });
+            step("sealed"); root.querySelector(".tc-cap").classList.add("closing");
+          };
+        },
+      },
+      23: {
+        title: "Day 23 – Our Places",
+        emoji: "📍",
+        html: `<div class="day">
+          <h3>Every place we've been together</h3>
+          <p class="pc-hint" id="plHint">Tap a pin ✨</p>
+          <div class="meet pl-map"><svg viewBox="0 0 ${EU_MAP.w} ${EU_MAP.h}" id="plMap" aria-label="Map of the places we have been together"></svg></div>
+          <div id="plCard"></div>
+          <div class="pl-count" id="plCount"></div>
+          ${reason(47)}
+        </div>`,
+        init(root) {
+          const M = EU_MAP, svg = root.querySelector("#plMap"), cardEl = root.querySelector("#plCard"), hint = root.querySelector("#plHint"), count = root.querySelector("#plCount");
+          const FULL = [0, 0, M.w, M.h], EU = [780, 90, 200, 128];
+          const seen = new Set();
+          const pin = `<path d="M0 0 C-6 -9 -11 -14 -11 -21 A11 11 0 0 1 11 -21 C11 -14 6 -9 0 0Z"/><circle cy="-21" r="4.2" fill="#fff"/>`;
+          svg.innerHTML = `<defs><linearGradient id="plOcean" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16284f"/><stop offset="1" stop-color="#0c1733"/></linearGradient></defs>
+            <rect x="-500" y="-500" width="${M.w + 1000}" height="${M.h + 1000}" fill="url(#plOcean)"/>
+            <path d="${M.land}" fill="rgba(255,255,255,.13)" stroke="rgba(255,255,255,.22)" stroke-width="1" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+            <g class="pl-pins">${PLACES.map((p, i) => { const [x, y] = mapXY(p.lat, p.lon); return `<g class="pl-pin" data-i="${i}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" tabindex="0" role="button" aria-label="${esc(p.name)}"><g class="pl-s">${pin}<text x="${p.lx || 0}" y="12" text-anchor="middle">${esc(p.name)}</text></g></g>`; }).join("")}</g>
+            <g class="pl-eu" tabindex="0" role="button" aria-label="Zoom into Europe"><rect x="${EU[0]}" y="${EU[1]}" width="${EU[2]}" height="${EU[3]}" rx="10"/><text x="${EU[0] + EU[2] / 2}" y="${EU[1] - 12}" text-anchor="middle">Europe 🔍</text></g>`;
+          let vb = FULL.slice();
+          const pinScale = () => {
+            const k = vb[2] / M.w, ui = Math.max(1, Math.min(2.2, 640 / (svg.getBoundingClientRect().width || 640)));
+            svg.querySelectorAll(".pl-s").forEach((g) => g.setAttribute("transform", `scale(${(1.3 * k * ui).toFixed(3)})`));
+          };
+          const setVB = (v) => { vb = v; svg.setAttribute("viewBox", v.map((n) => n.toFixed(1)).join(" ")); pinScale(); };
+          const zoom = (to, done) => {
+            const from = vb.slice(), t0 = performance.now();
+            const tick = (now) => { const k = Math.min(1, (now - t0) / 1100), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; setVB(from.map((f, i) => f + (to[i] - f) * e)); if (k < 1 && svg.isConnected) requestAnimationFrame(tick); else done && done(); };
+            requestAnimationFrame(tick);
+          };
+          const inEU = (v) => v[2] < M.w / 2;
+          const show = (i) => {
+            const p = PLACES[i];
+            seen.add(i);
+            svg.querySelectorAll(".pl-pin").forEach((g) => g.classList.toggle("on", +g.dataset.i === i));
+            svg.querySelector(`.pl-pin[data-i="${i}"]`).classList.add("seen");
+            cardEl.innerHTML = `<div class="pl-card">${p.photo ? `<div class="pl-photo" style="background-image:url('${p.photo}')"></div>` : `<div class="pl-photo ph">Photo from ${esc(p.name)} (Patrick sends it)</div>`}
+              <div class="pl-txt"><div class="pl-name">📍 ${esc(p.name)}</div>${p.when ? `<div class="pl-when">${esc(p.when)}</div>` : ""}<p>${p.note ? esc(p.note) : '<span class="ph">One line about this place (Patrick)</span>'}</p></div></div>`;
+            count.textContent = seen.size === PLACES.length ? `${PLACES.length} places so far, and many more to come ♡` : `${seen.size} of ${PLACES.length} places`;
+            cardEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          };
+          svg.addEventListener("click", (e) => {
+            const p = e.target.closest(".pl-pin"), eu = e.target.closest(".pl-eu");
+            if (p) {
+              const i = +p.dataset.i, [x, y] = mapXY(PLACES[i].lat, PLACES[i].lon);
+              if (x > EU[0] && !inEU(vb)) return zoom(EU, () => { svg.classList.add("zoomed"); show(i); });
+              return show(i);
+            }
+            if (eu && !inEU(vb)) { zoom(EU, () => svg.classList.add("zoomed")); hint.textContent = "Tap a pin ✨ (tap the sea to zoom out)"; return; }
+            if (inEU(vb)) { svg.classList.remove("zoomed"); zoom(FULL); hint.textContent = "Tap a pin ✨"; }
+          });
+          svg.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click", { bubbles: true })); } });
+          setVB(FULL);
+          count.textContent = `0 of ${PLACES.length} places`;
+        },
+      },
+    });
     // Week-1 ornaments for the tree (days without one get a plain bauble)
     // ======== DAY 24: Christmas Eve grand finale ========
     // The door sends her to the tree: every ornament lights up in turn with its door's title, then the star goes on top.
@@ -2432,6 +2622,9 @@
       ticket: { anim: "swing", fx: "orbit", p: ["✈️", "🎫"] },
       meet: { anim: "beat", fx: "rise", p: ["💞", "❤️", "✨"] },
       dandelion: { anim: "swing", fx: "wind", p: ["✻", "✼", "✻"] },
+      flask: { anim: "wobble", fx: "rise", p: ["🫧", "✨", "🔥", "💧"] },
+      timecap: { anim: "flip", fx: "burst", p: ["⏳", "💌", "✨"] },
+      pin: { anim: "pop", fx: "orbit", p: ["📍", "✈️", "🗺️"] },
     };
     const FINALE_DEFAULT = { anim: "pop", fx: "burst", p: ["✨", "💫", "⭐"] };
     function runFinale() {
@@ -2599,7 +2792,7 @@
         },
       },
     });
-    const ORNAMENTS = { 1: "heart", 2: "sprout", 3: "dice", 4: "puzzle", 5: "bottle", 6: "globe", 7: "flake", 8: "letter", 9: "record", 10: "sakura", 11: "coin", 12: "meter", 13: "palette", 14: "crane", 15: "stars", 16: "capsule", 17: "radio", 18: "ticket", 19: "meet", 22: "dandelion" };
+    const ORNAMENTS = { 1: "heart", 2: "sprout", 3: "dice", 4: "puzzle", 5: "bottle", 6: "globe", 7: "flake", 8: "letter", 9: "record", 10: "sakura", 11: "coin", 12: "meter", 13: "palette", 14: "crane", 15: "stars", 16: "capsule", 17: "radio", 18: "ticket", 19: "meet", 20: "flask", 21: "timecap", 22: "dandelion", 23: "pin" };
     // --- Build calendar dynamically ---
     const grid = document.getElementById("calendarGrid");
     const modalBackdrop = document.getElementById("modalBackdrop");
@@ -2746,6 +2939,9 @@
         radio: `${ring(2)}<line x1="0" y1="5" x2="0" y2="12" stroke="url(#tGoldL)" stroke-width="1"/><line x1="8" y1="14" x2="15" y2="4" stroke="#c9a56a" stroke-width="1.5"/><rect x="-19" y="12" width="38" height="28" rx="5" fill="url(#tRed)"/><circle cx="-7" cy="26" r="9" fill="#5b0e12"/><rect x="5" y="17" width="10" height="7" rx="1.5" fill="#fff1b8"/><circle cx="7" cy="32" r="2.6" fill="#f4c95d"/><circle cx="14" cy="32" r="2.6" fill="#f4c95d"/>`,
         dandelion: `${ring(2)}<line x1="0" y1="5" x2="0" y2="10" stroke="url(#tGoldL)" stroke-width="1"/><path d="M0 44 C-2 38 2 33 0 26" stroke="#6fbf73" stroke-width="1.6" fill="none"/><g stroke="rgba(255,255,255,.9)" stroke-width=".8">${Array.from({ length: 18 }, (_, i) => { const a = (i / 18) * Math.PI * 2; return `<line x1="0" y1="24" x2="${(Math.sin(a) * 13).toFixed(1)}" y2="${(24 - Math.cos(a) * 13).toFixed(1)}"/><circle cx="${(Math.sin(a) * 13).toFixed(1)}" cy="${(24 - Math.cos(a) * 13).toFixed(1)}" r="1.4" fill="#fff" stroke="none"/>`; }).join("")}</g><circle cx="0" cy="24" r="2.5" fill="#c9b27a"/>`,
         ticket: `${ring(4)}<line x1="0" y1="7" x2="0" y2="12" stroke="url(#tGoldL)" stroke-width="1"/><g transform="rotate(-10 0 28)"><rect x="-22" y="14" width="44" height="26" rx="4" fill="#fffaf0" stroke="#c9a56a" stroke-width="1"/><line x1="10" y1="15" x2="10" y2="39" stroke="#c9a56a" stroke-width="1.2" stroke-dasharray="2 2"/><rect x="-22" y="14" width="32" height="6" rx="2" fill="#a4161a"/><text x="-6" y="33" text-anchor="middle" font-size="10">✈️</text><path d="M16 26 C15.5 24.5 13 24.5 13 26.5 C13 28 16 29.5 16 29.5 C16 29.5 19 28 19 26.5 C19 24.5 16.5 24.5 16 26Z" fill="#e63946"/></g>`,
+        flask: `${ring(3)}<line x1="0" y1="6" x2="0" y2="10" stroke="url(#tGoldL)" stroke-width="1"/><rect x="-5" y="10" width="10" height="5" rx="1.5" fill="#a87a22"/><path d="M-4 15 V22 L-16 40 Q-18 45 -12 45 H12 Q18 45 16 40 L4 22 V15Z" fill="rgba(220,240,255,.35)" stroke="#e8f4ff" stroke-width="1.2"/><path d="M-11.5 34 H11.5 L15 40 Q16.5 43.5 12 43.5 H-12 Q-16.5 43.5 -15 40Z" fill="#9b5de5"/><circle cx="-4" cy="38" r="1.8" fill="#fff" opacity=".8"/><circle cx="3" cy="31" r="1.3" fill="#fff" opacity=".7"/><circle cx="6" cy="37" r="1" fill="#fff" opacity=".7"/>`,
+        timecap: `${ring(4)}<line x1="0" y1="7" x2="0" y2="11" stroke="url(#tGoldL)" stroke-width="1"/><rect x="-15" y="11" width="30" height="5" rx="2" fill="url(#tGoldL)"/><rect x="-15" y="40" width="30" height="5" rx="2" fill="url(#tGoldL)"/><path d="M-11 16 H11 C11 24 2 26 2 28 C2 30 11 32 11 40 H-11 C-11 32 -2 30 -2 28 C-2 26 -11 24 -11 16Z" fill="rgba(220,240,255,.3)" stroke="#e8f4ff" stroke-width="1"/><path d="M-7 21 H7 C5 25 1 26 0 28 C-1 26 -5 25 -7 21Z" fill="#ff8fa3"/><path d="M0 30 L0 36 M-7 39 Q0 33 7 39Z" stroke="#ff8fa3" stroke-width="1.2" fill="#ff8fa3"/>`,
+        pin: `${ring(4)}<circle cx="0" cy="26" r="19" fill="url(#tGreen)"/><path d="M-12 22 Q-6 18 -1 22 T10 21" stroke="rgba(255,255,255,.35)" stroke-width="2" fill="none"/><path d="M0 40 C-4 34 -8 30 -8 25 A8 8 0 0 1 8 25 C8 30 4 34 0 40Z" fill="#e63946" stroke="#fff" stroke-width="1.2"/><circle cx="0" cy="25" r="3" fill="#fff"/>`,
         meet: `${ring(4)}<circle cx="0" cy="26" r="19" fill="url(#tBlue)"/><path d="M-15 32 Q-2 4 2 24" stroke="#ff8fa3" stroke-width="1.6" stroke-dasharray="2 2" fill="none"/><path d="M14 34 Q8 26 4 24" stroke="#f4c95d" stroke-width="1.6" stroke-dasharray="2 2" fill="none"/><path d="M3 21 C2 18.5 -2 18.5 -2 21.8 C-2 24.3 3 27 3 27 C3 27 8 24.3 8 21.8 C8 18.5 4 18.5 3 21Z" fill="#ff5c7a"/>${shine(-9, 18, 4)}`,
         flake: `${ring(3)}<g stroke="#f1f5ff" stroke-width="2.2" stroke-linecap="round" filter="url(#tGlow)">${[0, 60, 120, 180, 240, 300].map((a) => `<g transform="rotate(${a} 0 26)"><line x1="0" y1="26" x2="0" y2="7"/><line x1="0" y1="13" x2="-5" y2="9"/><line x1="0" y1="13" x2="5" y2="9"/><line x1="0" y1="19" x2="-4" y2="16"/><line x1="0" y1="19" x2="4" y2="16"/></g>`).join("")}</g>`,
       };
