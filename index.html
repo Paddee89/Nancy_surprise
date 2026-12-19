@@ -856,6 +856,7 @@
     #plMap:not(.zoomed) .pl-pin text { display: none; }
     .pl-card { max-width: 460px; margin: 14px auto 4px; border-radius: 16px; overflow: hidden; background: linear-gradient(160deg, #fffaf0, #f3e6c8); color: #3b2512; box-shadow: 0 12px 30px rgba(0,0,0,.45); animation: owUp .6s ease both; text-align: left; }
     .pl-photo { aspect-ratio: 4 / 3; background-size: cover; background-position: center; }
+    .pl-photo.tall { aspect-ratio: 3 / 4; height: min(60vh, 520px); aspect-ratio: auto; }
     .pl-photo.ph { display: grid; place-items: center; margin: 12px; aspect-ratio: 16 / 7; max-width: none; }
     .pl-txt { padding: 12px 18px 14px; }
     .pl-name { font: 700 1.6rem/1.1 "Caveat", cursive; color: #a4161a; }
@@ -2460,9 +2461,9 @@
       { name: "Vienna", lat: 48.21, lon: 16.37, region: "eu", when: "", photo: "place-vienna.jpg", note: "" },
       { name: "Graz", lat: 47.07, lon: 15.44, region: "eu", when: "", photo: "place-graz.jpg", note: "" },
       { name: "San Vicente", lat: 10.36, lon: -84.42, lx: -10, ly: -30, region: "cr", when: "", photo: "place-sanvicente.jpg", note: "" },
-      { name: "La Paz", lat: 10.20, lon: -84.16, lx: 30, ly: -4, region: "cr", when: "", photo: "place-lapaz.jpg", note: "" },
+      { name: "La Paz", lat: 10.20, lon: -84.16, lx: 30, ly: -4, region: "cr", when: "", photo: "place-lapaz.jpg", tall: true, note: "" },
       { name: "Escazú", lat: 9.92, lon: -84.14, lx: -30, ly: 2, region: "cr", when: "", photo: "place-escazu.jpg", note: "" },
-      { name: "Orosi", lat: 9.80, lon: -83.86, lx: 26, ly: 6, region: "cr", when: "", photo: "place-orosi.jpg", note: "" },
+      { name: "Orosi", lat: 9.80, lon: -83.86, lx: 26, ly: 6, region: "cr", when: "", photo: "place-orosi.jpg", tall: true, note: "" },
       { name: "Manuel Antonio", lat: 9.39, lon: -84.14, region: "cr", when: "", photo: "place-manuelantonio.jpg", note: "" },
     ];
     // zoom boxes in map units [x, y, w, h], same shape as the map (1000 x 639)
@@ -2589,7 +2590,7 @@
             seen.add(i);
             svg.querySelectorAll(".pl-pin").forEach((g) => g.classList.toggle("on", +g.dataset.i === i));
             svg.querySelector(`.pl-pin[data-i="${i}"]`).classList.add("seen");
-            cardEl.innerHTML = `<div class="pl-card">${p.photo ? `<div class="pl-photo" style="background-image:url('${p.photo}')"></div>` : `<div class="pl-photo ph">Photo from ${esc(p.name)} coming soon</div>`}
+            cardEl.innerHTML = `<div class="pl-card">${p.photo ? `<div class="pl-photo${p.tall ? " tall" : ""}" style="background-image:url('${p.photo}')"></div>` : `<div class="pl-photo ph">Photo from ${esc(p.name)} coming soon</div>`}
               <div class="pl-txt"><div class="pl-name">📍 ${esc(p.name)}</div>${p.when ? `<div class="pl-when">${esc(p.when)}</div>` : ""}${p.note ? `<p>${esc(p.note)}</p>` : ""}</div></div>`;
             count.textContent = seen.size === PLACES.length ? `${PLACES.length} places so far, and many more to come ♡` : `${seen.size} of ${PLACES.length} places`;
             cardEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
