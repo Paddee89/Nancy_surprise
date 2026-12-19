@@ -2613,7 +2613,15 @@
     // ======== DAY 24: Christmas Eve grand finale ========
     // The door sends her to the tree: every ornament lights up in turn with its door's title, then the star goes on top.
     // Patrick reads his letter to her in person. DAY24_LETTER (optional) is shown afterwards so she can keep it.
-    const DAY24_LETTER = "";
+    // Patrick's letter, word for word. Last entry is the signature.
+    const DAY24_LETTER = [
+      "My sweet Nancita,",
+      "this is the first Christmas we are spending together, and I couldn't be more excited! Having you here where I grew up, together with my family at this time of year feels almost unreal. I hope that from now on, we will spend every Christmas together.",
+      "This last year has been crazy... If you think about everything that has happened since we reconnected two years ago, we have come such a long way, and our future together is finally becoming a reality.",
+      "You are my soulmate, I love you so much and I am so grateful that we have this time together.",
+      "Merry Christmas my love!",
+      "Yours, Patricio",
+    ];
     const FINALE_KEY = "advent2026-finale";
     let finaleSeen = false;
     const finaleDone = () => finaleSeen || !!store.get(FINALE_KEY, false);
@@ -2796,7 +2804,7 @@
             <button class="btn" type="button" id="finGo">Light up our tree 🎄</button>
           </div>
           <div class="fin-after" hidden>
-            <div class="ow-card"><p>${DAY24_LETTER || '<span class="ph">Your letter (optional): shown after the tree, so she can keep it. Leave empty and only the line below shows.</span>'}</p><p>Merry Christmas, my love.</p><p class="ow-sign">♡ Patricio</p></div>
+            <div class="ow-card">${DAY24_LETTER.slice(0, -1).map((l) => `<p>${esc(l)}</p>`).join("")}<p class="ow-sign">${esc(DAY24_LETTER[DAY24_LETTER.length - 1])}</p></div>
             ${reason(48, "I love that I finally get to spend Christmas with you")}
             <button class="btn ghost" type="button" id="finAgain">Watch our tree again 🎄</button>
           </div>
