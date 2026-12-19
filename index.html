@@ -885,6 +885,18 @@
     .fin-card { width: min(420px, 100%); border-radius: 22px; overflow: hidden; background: linear-gradient(160deg, #fffaf0, #f3e6c8); color: #3b2512; box-shadow: 0 0 0 2px rgba(244,201,93,.6), 0 20px 60px rgba(0,0,0,.6), 0 0 60px rgba(244,201,93,.25); }
     .fin-card.in { animation: finCard 1.3s cubic-bezier(.25,1.3,.45,1) both; }
     @keyframes finCard { from { transform: perspective(900px) rotateY(-75deg) translateX(60px) scale(.85); opacity: 0; } }
+    .fin-card { perspective: 1400px; background: none !important; box-shadow: none !important; overflow: visible !important; }
+    .fin-turn { display: grid; transition: transform 1.1s cubic-bezier(.3,1.2,.4,1); transform-style: preserve-3d; }
+    .fin-card.turned .fin-turn { transform: rotateY(180deg); }
+    .fin-face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 22px; overflow: hidden; background: linear-gradient(160deg, #fffaf0, #f3e6c8); color: #3b2512; box-shadow: 0 0 0 2px rgba(244,201,93,.6), 0 20px 60px rgba(0,0,0,.6), 0 0 60px rgba(244,201,93,.25); }
+    .fin-back { transform: rotateY(180deg); position: relative; display: flex; flex-direction: column; }
+    .fin-media { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background-size: cover; background-position: center; background-color: #000; }
+    .fin-inside { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 18px 22px 20px; text-align: center; }
+    .fin-back:not(.has-media) .fin-inside { padding: 34px 26px; }
+    .fin-quote { font: 700 clamp(1.3rem, 1rem + 1vw, 1.75rem)/1.25 "Caveat", cursive; color: #5a2a14; }
+    .fin-back:not(.has-media) .fin-quote { font-size: clamp(1.6rem, 1.1rem + 1.6vw, 2.2rem); }
+    .fin-reason { font: 600 .9rem/1.35 system-ui, sans-serif; color: #a4161a; }
+    .fin-backnum { position: absolute; top: 10px; right: 14px; font: 800 1rem system-ui, sans-serif; color: rgba(59,37,18,.35); }
     .fin-img { position: relative; aspect-ratio: 16 / 10; background-size: cover; background-position: center; }
     .fin-img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,.55)); }
     .fin-num { position: absolute; left: 18px; bottom: 6px; z-index: 1; font: 800 clamp(3rem, 2rem + 4vw, 5.2rem)/1 system-ui, sans-serif; color: #fff; text-shadow: 0 4px 18px rgba(0,0,0,.6); }
@@ -2655,10 +2667,36 @@
       pin: { anim: "pop", fx: "orbit", p: ["📍", "✈️", "🗺️"] },
     };
     const FINALE_DEFAULT = { anim: "pop", fx: "burst", p: ["✨", "💫", "⭐"] };
+    // What the finale card turns over to show from inside each door: a picture or video, and a line taken from that door.
+    // The door's "I love…" reason is added automatically.
+    const FINALE_INSIDE = {
+      1: { video: "VideoCompress_day25.mp4", line: "Hi Nancita, welcome back 💖" },
+      2: { line: "Our little plant 🌱 One sip of water every day, until it bloomed for Christmas." },
+      3: () => ({ line: `${THIS_OR_THAT[9][1]}… or ${THIS_OR_THAT[9][2].toLowerCase()}?` }),
+      4: { img: "day28.jpg", line: "Put us back together 🧩" },
+      5: { line: "I love seeing you happy. You are the love of my life!" },
+      6: { line: "100,632 km flown to each other · 739+ hours on calls · 35,000+ messages" },
+      7: () => ({ line: SNOW_SENTENCE }),
+      8: () => ({ line: "Open when… " + OPEN_WHEN.map((o) => o[0]).join(" · ") }),
+      10: { line: "I can't believe we finally made it here together, and this time we will be flying back to our home together." },
+      11: { img: "day26.jpg", line: "You scratched to reveal the real treasure: It's the relationship we built." },
+      15: { line: "Under this sky, we became us. ✨" },
+      16: () => ({ line: CAPSULES.filter(Boolean).join(" · ") }),
+      18: { line: "PN 0310 · San José → Frankfurt · Gate: My arms · Seat: Closest to the exit" },
+      21: { line: "Sealed until December 21, 2027 ⏳" },
+      23: { img: "place-sanvicente.jpg", line: "17 places so far, and many more to come ♡" },
+    };
+    function finaleInside(d) {
+      let x = FINALE_INSIDE[d]; if (typeof x === "function") x = x(); x = Object.assign({}, x || {});
+      const div = document.createElement("div"); div.innerHTML = (doorContent[d] || {}).html || "";
+      if (!x.line) { const ow = div.querySelector(".ow-card p"); const h = div.querySelector("h3"); x.line = (ow && ow.textContent.trim().length > 12 ? ow.textContent.trim() : h ? h.textContent.trim() : ""); }
+      const rb = div.querySelector(".reason-box"); x.reason = rb && !rb.querySelector(".ph") ? rb.textContent.trim().replace(/^(\d+)\.\s*/, "#$1 · ") : "";
+      return x;
+    }
     function runFinale() {
       // A deliberate show: it ignores the reduced-motion setting (many Windows PCs have animations switched off).
       const reduced = false;
-      const HOLD = 9000, MOVE = 1600;
+      const HOLD = 13000, MOVE = 1600;
       pendingHang = null;
       modalBackdrop.classList.remove("visible");
       if (stopDayAudio) stopDayAudio();
@@ -2668,7 +2706,7 @@
       ov.className = "fin-ov";
       ov.innerHTML = `<button class="fin-skip" type="button" aria-label="Skip">✕</button>
         <div class="fin-stage"><svg class="fin-tree" viewBox="0 20 600 730" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${document.getElementById("tree").innerHTML}</svg></div>
-        <div class="fin-side"><div class="fin-intro">Our 24 days</div><div class="fin-card" hidden></div><div class="fin-progress"></div><div class="fin-tap">Tap anywhere for the next one</div></div>
+        <div class="fin-side"><div class="fin-intro">Our 24 days</div><div class="fin-card" hidden></div><div class="fin-progress"></div><div class="fin-tap">Tap to continue</div></div>
         <div class="fin-fx" aria-hidden="true"></div>`;
       document.body.appendChild(ov);
       document.body.style.overflow = "hidden";
@@ -2728,11 +2766,16 @@
         return m ? { g, x: +m[1], y: +m[2] + 25 } : null;
       };
       const showCard = (d) => {
-        const c = doorContent[d] || {}, t = (c.title || `Day ${d}`).replace(/^Day \d+\s*–\s*/, "");
+        const c = doorContent[d] || {}, t = (c.title || `Day ${d}`).replace(/^Day \d+\s*–\s*/, ""), x = finaleInside(d);
+        const media = x.video ? `<video class="fin-media" src="${x.video}" muted playsinline loop preload="auto"></video>` : x.img ? `<div class="fin-media" style="background-image:url('${x.img}')"></div>` : "";
         cardEl.hidden = false;
-        cardEl.innerHTML = `<div class="fin-img" style="background-image:url('door-${d}.jpg')"><span class="fin-num">${d}</span></div>
-          <div class="fin-txt"><div class="fin-emoji">${c.emoji || "🎁"}</div><div class="fin-title">${esc(t === `Day ${d}` ? "" : t)}</div><div class="fin-day">December ${d}</div></div>`;
-        cardEl.classList.remove("in"); void cardEl.offsetWidth; cardEl.classList.add("in");
+        cardEl.innerHTML = `<div class="fin-turn"><div class="fin-face fin-front"><div class="fin-img" style="background-image:url('door-${d}.jpg')"><span class="fin-num">${d}</span></div>
+          <div class="fin-txt"><div class="fin-emoji">${c.emoji || "🎁"}</div><div class="fin-title">${esc(t === `Day ${d}` ? "" : t)}</div><div class="fin-day">December ${d}</div></div></div>
+          <div class="fin-face fin-back${media ? " has-media" : ""}">${media}<div class="fin-inside"><div class="fin-quote">${esc(x.line || "")}</div>${x.reason ? `<div class="fin-reason">♡ ${esc(x.reason)}</div>` : ""}</div><span class="fin-backnum">${d}</span></div></div>`;
+        cardEl.classList.remove("in", "turned"); void cardEl.offsetWidth; cardEl.classList.add("in");
+      };
+      const turnCard = () => {
+        if (!cardEl.classList.contains("turned")) { cardEl.classList.add("turned"); const v = cardEl.querySelector("video"); if (v) { try { v.currentTime = 1; } catch (e) {} v.play().catch(() => {}); } }
       };
       (async () => {
         svg.classList.add("dark");
@@ -2756,9 +2799,11 @@
           ov.classList.add("waiting");
           await new Promise((res) => {
             let done = false;
-            const go = () => { if (done) return; done = true; clearInterval(again); ov.removeEventListener("click", tap); removeEventListener("keydown", key); res(); };
-            const tap = (e) => { if (!e.target.closest(".fin-skip")) go(); };
-            const key = (e) => { if (["ArrowRight", " ", "Enter"].includes(e.key)) { e.preventDefault(); go(); } };
+            const go = () => { if (done) return; done = true; clearInterval(again); clearTimeout(tt); ov.removeEventListener("click", tap); removeEventListener("keydown", key); res(); };
+            const next = () => { if (!cardEl.classList.contains("turned")) turnCard(); else go(); };
+            const tap = (e) => { if (!e.target.closest(".fin-skip")) next(); };
+            const key = (e) => { if (["ArrowRight", " ", "Enter"].includes(e.key)) { e.preventDefault(); next(); } };
+            const tt = setTimeout(turnCard, 3000); timers.push(tt);
             const f = FINALE_FX[ORNAMENTS[d]] || FINALE_DEFAULT;
             const again = setInterval(() => { if (!alive) return go(); const b = o && o.g.querySelector(".ball"), r = b && b.getBoundingClientRect(); if (r) spray(r.left + r.width / 2, r.top + r.height / 2, f.fx, f.p, f.fx === "fall" ? 18 : 10); }, 2600);
             timers.push(setTimeout(go, HOLD));
