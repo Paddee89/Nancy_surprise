@@ -854,7 +854,6 @@
     .pl-eu text { font: 700 24px system-ui, sans-serif; fill: var(--gold); cursor: pointer; }
     #plMap.zoomed .pl-eu { display: none; }
     #plMap:not(.zoomed) .pl-pin text { display: none; }
-    #plMap:not(.zoomed) .pl-pin:first-child text { display: inline; }
     .pl-card { max-width: 460px; margin: 14px auto 4px; border-radius: 16px; overflow: hidden; background: linear-gradient(160deg, #fffaf0, #f3e6c8); color: #3b2512; box-shadow: 0 12px 30px rgba(0,0,0,.45); animation: owUp .6s ease both; text-align: left; }
     .pl-photo { aspect-ratio: 4 / 3; background-size: cover; background-position: center; }
     .pl-photo.ph { display: grid; place-items: center; margin: 12px; aspect-ratio: 16 / 7; max-width: none; }
@@ -2261,7 +2260,7 @@
           <div class="dl-step" data-s="end" hidden>
             <div class="ow-card"><p>My wish flew with yours: that every December from now on, we are on the same side of the ocean.</p><p class="ow-sign">♡ Patricio</p></div>
           </div>
-          ${reason(46)}
+          ${reason(46, "I love that you make me want to be a better man")}
         </div>`,
         init(root) {
           const st = root.querySelector("#dl"), g = st.querySelector(".seeds"), step = (n) => root.querySelectorAll(".dl-step").forEach((s) => (s.hidden = s.dataset.s !== n));
@@ -2446,13 +2445,27 @@
     const CAPSULE27_OPENS = new Date(2027, 11, 21);
     // Day 23: places we've been together. lat/lon place the pin; photo is a file in the repo ("" = placeholder).
     // Patrick: add/fix places, dates, one line each and a photo file name.
+    // lx/ly move the label (pin units) where pins sit close together. region: which zoom box the pin belongs to.
     const PLACES = [
-      { name: "San José", lat: 9.93, lon: -84.08, when: "", photo: "", note: "" },
-      { name: "Basel", lat: 47.56, lon: 7.59, lx: -26, when: "March 2025", photo: "basel.jpg", note: "" },
-      { name: "Zürich", lat: 47.37, lon: 8.54, lx: 24, when: "October 2025", photo: "", note: "" },
-      { name: "Graz", lat: 47.07, lon: 15.44, when: "", photo: "", note: "" },
-      { name: "Frankfurt", lat: 50.11, lon: 8.68, when: "December 2026", photo: "", note: "" },
+      { name: "Basel", lat: 47.56, lon: 7.59, lx: -26, ly: 4, region: "eu", when: "March 2025", photo: "basel.jpg", note: "" },
+      { name: "Zürich", lat: 47.37, lon: 8.54, lx: 26, ly: 4, region: "eu", when: "October 2025", photo: "", note: "" },
+      { name: "Metz", lat: 49.12, lon: 6.18, lx: -24, ly: 4, region: "eu", when: "", photo: "", note: "" },
+      { name: "Saarland", lat: 49.24, lon: 6.99, lx: 22, ly: 12, region: "eu", when: "", photo: "", note: "" },
+      { name: "Frankfurt", lat: 50.11, lon: 8.68, ly: -30, region: "eu", when: "December 2026", photo: "", note: "" },
+      { name: "Prague", lat: 50.08, lon: 14.44, region: "eu", when: "", photo: "", note: "" },
+      { name: "Innsbruck", lat: 47.27, lon: 11.39, region: "eu", when: "", photo: "", note: "" },
+      { name: "Salzburg", lat: 47.81, lon: 13.04, lx: -32, ly: 2, region: "eu", when: "", photo: "", note: "" },
+      { name: "Hallstatt", lat: 47.56, lon: 13.65, ly: 14, region: "eu", when: "", photo: "", note: "" },
+      { name: "Hinterstoder", lat: 47.70, lon: 14.15, lx: 22, ly: -30, region: "eu", when: "", photo: "", note: "" },
+      { name: "Graz", lat: 47.07, lon: 15.44, region: "eu", when: "", photo: "", note: "" },
+      { name: "San Vicente", lat: 10.36, lon: -84.42, lx: -10, ly: -30, region: "cr", when: "", photo: "", note: "" },
+      { name: "La Paz", lat: 10.20, lon: -84.16, lx: 30, ly: -4, region: "cr", when: "", photo: "", note: "" },
+      { name: "Escazú", lat: 9.92, lon: -84.14, lx: -30, ly: 2, region: "cr", when: "", photo: "", note: "" },
+      { name: "Orosi", lat: 9.80, lon: -83.86, lx: 26, ly: 6, region: "cr", when: "", photo: "", note: "" },
+      { name: "Manuel Antonio", lat: 9.39, lon: -84.14, region: "cr", when: "", photo: "", note: "" },
     ];
+    // zoom boxes in map units [x, y, w, h], same shape as the map (1000 x 639)
+    const PLACE_REGIONS = { eu: { name: "Europe", box: [798, 122, 130, 83.1] }, cr: { name: "Costa Rica", box: [99, 505, 46, 29.4] } };
     const mapXY = (lat, lon) => [769.33 + 7.6935 * lon, 619.89 - 9.3907 * lat];
     Object.assign(doorContent, {
       20: {
@@ -2510,7 +2523,7 @@
             <div class="ow-card"><p class="ow-title">Nancy</p><p class="tc-n"></p></div>
             <div class="ow-card"><p class="ow-title">Patricio</p><p class="tc-p"></p></div>
           </div>
-          ${reason(45)}
+          ${reason(45, "I love dreaming about our future with you")}
         </div>`,
         init(root) {
           const step = (n) => root.querySelectorAll(".tc-step").forEach((s) => (s.hidden = s.dataset.s !== n));
@@ -2537,7 +2550,7 @@
         emoji: "📍",
         html: `<div class="day">
           <h3>Every place we've been together</h3>
-          <p class="pc-hint" id="plHint">Tap a pin ✨</p>
+          <p class="pc-hint" id="plHint">Tap Europe or Costa Rica ✨</p>
           <div class="meet pl-map"><svg viewBox="0 0 ${EU_MAP.w} ${EU_MAP.h}" id="plMap" aria-label="Map of the places we have been together"></svg></div>
           <div id="plCard"></div>
           <div class="pl-count" id="plCount"></div>
@@ -2545,45 +2558,50 @@
         </div>`,
         init(root) {
           const M = EU_MAP, svg = root.querySelector("#plMap"), cardEl = root.querySelector("#plCard"), hint = root.querySelector("#plHint"), count = root.querySelector("#plCount");
-          const FULL = [0, 0, M.w, M.h], EU = [780, 90, 200, 128];
+          const FULL = [0, 0, M.w, M.h];
           const seen = new Set();
           const pin = `<path d="M0 0 C-6 -9 -11 -14 -11 -21 A11 11 0 0 1 11 -21 C11 -14 6 -9 0 0Z"/><circle cy="-21" r="4.2" fill="#fff"/>`;
+          const regionBtn = ([k, r]) => { const [x, y, w, h] = r.box, pad = k === "cr" ? 8 : 4; return `<g class="pl-eu" data-r="${k}" tabindex="0" role="button" aria-label="Zoom into ${r.name}"><rect x="${x - pad}" y="${y - pad}" width="${w + 2 * pad}" height="${h + 2 * pad}" rx="10"/><text x="${x + w / 2}" y="${k === "cr" ? y + h + pad + 30 : y - pad - 12}" text-anchor="middle">${r.name} 🔍</text></g>`; };
           svg.innerHTML = `<defs><linearGradient id="plOcean" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16284f"/><stop offset="1" stop-color="#0c1733"/></linearGradient></defs>
             <rect x="-500" y="-500" width="${M.w + 1000}" height="${M.h + 1000}" fill="url(#plOcean)"/>
             <path d="${M.land}" fill="rgba(255,255,255,.13)" stroke="rgba(255,255,255,.22)" stroke-width="1" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-            <g class="pl-pins">${PLACES.map((p, i) => { const [x, y] = mapXY(p.lat, p.lon); return `<g class="pl-pin" data-i="${i}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" tabindex="0" role="button" aria-label="${esc(p.name)}"><g class="pl-s">${pin}<text x="${p.lx || 0}" y="12" text-anchor="middle">${esc(p.name)}</text></g></g>`; }).join("")}</g>
-            <g class="pl-eu" tabindex="0" role="button" aria-label="Zoom into Europe"><rect x="${EU[0]}" y="${EU[1]}" width="${EU[2]}" height="${EU[3]}" rx="10"/><text x="${EU[0] + EU[2] / 2}" y="${EU[1] - 12}" text-anchor="middle">Europe 🔍</text></g>`;
-          let vb = FULL.slice();
+            ${Object.entries(PLACE_REGIONS).map(regionBtn).join("")}
+            <g class="pl-pins">${PLACES.map((p, i) => { const [x, y] = mapXY(p.lat, p.lon); return `<g class="pl-pin" data-i="${i}" transform="translate(${x.toFixed(2)} ${y.toFixed(2)})" tabindex="0" role="button" aria-label="${esc(p.name)}"><g class="pl-s">${pin}<text x="${p.lx || 0}" y="${p.ly == null ? 12 : p.ly}" text-anchor="middle">${esc(p.name)}</text></g></g>`; }).join("")}</g>`;
+          let vb = FULL.slice(), region = null;
           const pinScale = () => {
-            const k = vb[2] / M.w, ui = Math.max(1, Math.min(2.2, 640 / (svg.getBoundingClientRect().width || 640)));
-            svg.querySelectorAll(".pl-s").forEach((g) => g.setAttribute("transform", `scale(${(1.3 * k * ui).toFixed(3)})`));
+            const k = vb[2] / M.w, ui = Math.max(1, Math.min(1.4, 640 / (svg.getBoundingClientRect().width || 640)));
+            svg.querySelectorAll(".pl-s").forEach((g) => g.setAttribute("transform", `scale(${(1.3 * k * ui).toFixed(4)})`));
           };
-          const setVB = (v) => { vb = v; svg.setAttribute("viewBox", v.map((n) => n.toFixed(1)).join(" ")); pinScale(); };
+          const setVB = (v) => { vb = v; svg.setAttribute("viewBox", v.map((n) => n.toFixed(2)).join(" ")); pinScale(); };
           const zoom = (to, done) => {
             const from = vb.slice(), t0 = performance.now();
-            const tick = (now) => { const k = Math.min(1, (now - t0) / 1100), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; setVB(from.map((f, i) => f + (to[i] - f) * e)); if (k < 1 && svg.isConnected) requestAnimationFrame(tick); else done && done(); };
+            const tick = (now) => { const k = Math.min(1, (now - t0) / 1300), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; setVB(from.map((f, i) => f + (to[i] - f) * e)); if (k < 1 && svg.isConnected) requestAnimationFrame(tick); else done && done(); };
             requestAnimationFrame(tick);
           };
-          const inEU = (v) => v[2] < M.w / 2;
+          const goRegion = (k, done) => {
+            region = k; svg.classList.remove("zoomed");
+            hint.textContent = k ? "Tap a pin ✨ (tap the sea to zoom out)" : "Tap Europe or Costa Rica ✨";
+            zoom(k ? PLACE_REGIONS[k].box : FULL, () => { if (k) svg.classList.add("zoomed"); done && done(); });
+          };
           const show = (i) => {
             const p = PLACES[i];
             seen.add(i);
             svg.querySelectorAll(".pl-pin").forEach((g) => g.classList.toggle("on", +g.dataset.i === i));
             svg.querySelector(`.pl-pin[data-i="${i}"]`).classList.add("seen");
-            cardEl.innerHTML = `<div class="pl-card">${p.photo ? `<div class="pl-photo" style="background-image:url('${p.photo}')"></div>` : `<div class="pl-photo ph">Photo from ${esc(p.name)} (Patrick sends it)</div>`}
-              <div class="pl-txt"><div class="pl-name">📍 ${esc(p.name)}</div>${p.when ? `<div class="pl-when">${esc(p.when)}</div>` : ""}<p>${p.note ? esc(p.note) : '<span class="ph">One line about this place (Patrick)</span>'}</p></div></div>`;
+            cardEl.innerHTML = `<div class="pl-card">${p.photo ? `<div class="pl-photo" style="background-image:url('${p.photo}')"></div>` : `<div class="pl-photo ph">Photo from ${esc(p.name)} coming soon</div>`}
+              <div class="pl-txt"><div class="pl-name">📍 ${esc(p.name)}</div>${p.when ? `<div class="pl-when">${esc(p.when)}</div>` : ""}${p.note ? `<p>${esc(p.note)}</p>` : ""}</div></div>`;
             count.textContent = seen.size === PLACES.length ? `${PLACES.length} places so far, and many more to come ♡` : `${seen.size} of ${PLACES.length} places`;
             cardEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
           };
           svg.addEventListener("click", (e) => {
-            const p = e.target.closest(".pl-pin"), eu = e.target.closest(".pl-eu");
+            const p = e.target.closest(".pl-pin"), r = e.target.closest(".pl-eu");
             if (p) {
-              const i = +p.dataset.i, [x, y] = mapXY(PLACES[i].lat, PLACES[i].lon);
-              if (x > EU[0] && !inEU(vb)) return zoom(EU, () => { svg.classList.add("zoomed"); show(i); });
+              const i = +p.dataset.i, k = PLACES[i].region;
+              if (k && region !== k) return goRegion(k, () => show(i));
               return show(i);
             }
-            if (eu && !inEU(vb)) { zoom(EU, () => svg.classList.add("zoomed")); hint.textContent = "Tap a pin ✨ (tap the sea to zoom out)"; return; }
-            if (inEU(vb)) { svg.classList.remove("zoomed"); zoom(FULL); hint.textContent = "Tap a pin ✨"; }
+            if (r && !region) return goRegion(r.dataset.r);
+            if (region) goRegion(null);
           });
           svg.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click", { bubbles: true })); } });
           setVB(FULL);
@@ -2779,7 +2797,7 @@
           </div>
           <div class="fin-after" hidden>
             <div class="ow-card"><p>${DAY24_LETTER || '<span class="ph">Your letter (optional): shown after the tree, so she can keep it. Leave empty and only the line below shows.</span>'}</p><p>Merry Christmas, my love.</p><p class="ow-sign">♡ Patricio</p></div>
-            ${reason(48)}
+            ${reason(48, "I love that I finally get to spend Christmas with you")}
             <button class="btn ghost" type="button" id="finAgain">Watch our tree again 🎄</button>
           </div>
         </div>`,
