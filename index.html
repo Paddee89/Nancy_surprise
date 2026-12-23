@@ -2686,9 +2686,12 @@
       21: { line: "Sealed until December 21, 2027 ⏳" },
       23: { img: "place-sanvicente.jpg", line: "17 places so far, and many more to come ♡" },
     };
+    // Pictures taken from inside each door (finale-in-N.jpg), shown when the door has no photo or video of its own.
+    const FINALE_PICS = [2, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22];
     function finaleInside(d) {
       // Never let one door stop the show: if an override fails, fall back to the door's own text.
       let x; try { x = FINALE_INSIDE[d]; if (typeof x === "function") x = x(); } catch (e) { x = null; } x = Object.assign({}, x || {});
+      if (!x.img && !x.video && FINALE_PICS.includes(d)) x.img = `finale-in-${d}.jpg`;
       const div = document.createElement("div"); div.innerHTML = (doorContent[d] || {}).html || "";
       if (!x.line) { const ow = div.querySelector(".ow-card p"); const h = div.querySelector("h3"); x.line = (ow && ow.textContent.trim().length > 12 ? ow.textContent.trim() : h ? h.textContent.trim() : ""); }
       const rb = div.querySelector(".reason-box"); x.reason = rb && !rb.querySelector(".ph") ? rb.textContent.trim().replace(/^(\d+)\.\s*/, "#$1 · ") : "";
@@ -2699,6 +2702,7 @@
       const reduced = false;
       const HOLD = 13000, MOVE = 1600;
       pendingHang = null;
+      FINALE_PICS.forEach((d) => { const i = new Image(); i.src = `finale-in-${d}.jpg`; });
       modalBackdrop.classList.remove("visible");
       if (stopDayAudio) stopDayAudio();
       hung.delete(24);
