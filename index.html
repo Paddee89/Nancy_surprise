@@ -1223,6 +1223,7 @@
       `<div class="reason-box"><strong>${n}.</strong> ${text || '<span class="ph">reason #' + n + '</span>'}</div>`;
 
     // Day 8 "Open when..." envelopes: [title, note HTML]
+    const SNOW_SENTENCE = "I am looking forward to kissing you in the snow for the first time ♡";
     const OPEN_WHEN = [
       ["you miss me", "<p>Go to our Instagram, Ginette, and watch our videos.</p><p>Then remember: soon we can be like this every day.</p>"],
       ["you had a bad day", "<p>I'm sorry today was hard. You don't have to be strong right now.</p><p>Call me, even just to vent. I'm on your side, always.</p>"],
@@ -1515,7 +1516,6 @@
           ${reason(31, "I love how you make ordinary moments feel special")}
         </div>`,
         init(root) {
-          const SNOW_SENTENCE = "I am looking forward to kissing you in the snow for the first time ♡";
           const words = SNOW_SENTENCE.split(" "), box = root.querySelector("#winter"), out = root.querySelector("#sentence"), count = root.querySelector("#snowCount");
           const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
           // gentle background snow
@@ -2687,7 +2687,8 @@
       23: { img: "place-sanvicente.jpg", line: "17 places so far, and many more to come ♡" },
     };
     function finaleInside(d) {
-      let x = FINALE_INSIDE[d]; if (typeof x === "function") x = x(); x = Object.assign({}, x || {});
+      // Never let one door stop the show: if an override fails, fall back to the door's own text.
+      let x; try { x = FINALE_INSIDE[d]; if (typeof x === "function") x = x(); } catch (e) { x = null; } x = Object.assign({}, x || {});
       const div = document.createElement("div"); div.innerHTML = (doorContent[d] || {}).html || "";
       if (!x.line) { const ow = div.querySelector(".ow-card p"); const h = div.querySelector("h3"); x.line = (ow && ow.textContent.trim().length > 12 ? ow.textContent.trim() : h ? h.textContent.trim() : ""); }
       const rb = div.querySelector(".reason-box"); x.reason = rb && !rb.querySelector(".ph") ? rb.textContent.trim().replace(/^(\d+)\.\s*/, "#$1 · ") : "";
